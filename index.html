@@ -66,6 +66,9 @@ ul{padding:0;list-style:none;}
 .seg button[aria-selected="true"]{background:var(--key);color:var(--on-key);}
 .seg button:active{transform:scale(.97);}
 .vbg-note{font-size:12.5px;color:var(--warn);line-height:1.6;margin-top:10px;}
+.seg.sub{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;}
+.seg.sub button{font-size:12.5px;padding:0 2px;gap:4px;}
+.seg.sub button bdi{font-size:10.5px;}
 
 .presets{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;margin:0 -16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 .presets::-webkit-scrollbar{display:none;}
@@ -87,6 +90,8 @@ ul{padding:0;list-style:none;}
 .field.primary input{height:52px;font-size:20px;font-weight:600;}
 .field input::placeholder{color:var(--faint);font-weight:400;}
 .field input:focus{outline-color:var(--key);}
+.field select{width:100%;height:46px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font-family:var(--mono);font-size:16px;text-align:center;direction:ltr;padding:0 6px;outline:2px solid transparent;outline-offset:-2px;-webkit-appearance:none;appearance:none;transition:outline-color .12s ease-out;}
+.field select:focus{outline-color:var(--key);}
 .field input.bad{outline-color:var(--danger);}
 .grouplabel{font-size:12px;color:var(--quiet);margin-top:14px;}
 .clear{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 14px;border:0;border-radius:12px;background:var(--fill);color:var(--quiet);font-size:13px;font-weight:600;cursor:pointer;transition:transform .12s ease-out;}
@@ -205,7 +210,12 @@ ul{padding:0;list-style:none;}
               <button type="button" data-type="abg" aria-selected="true"><span>شریانی</span><bdi class="ltr mono">ABG</bdi></button>
               <button type="button" data-type="vbg" aria-selected="false"><span>وریدی</span><bdi class="ltr mono">VBG</bdi></button>
             </div>
-            <p class="vbg-note p-iso" id="vbg-note" hidden>نمونهٔ وریدی محیطی — برای acid–base خوب؛ در شوک، هیپوتنشن، پرفیوژن ضعیف یا ایست قلبی معتبر نیست. PvO₂ جای PaO₂ نیست.</p>
+            <div class="seg sub" id="sub-seg" role="group" aria-label="نوع نمونهٔ وریدی" hidden>
+              <button type="button" data-sub="pvbg" aria-selected="true"><span>محیطی</span><bdi class="ltr mono">PVBG</bdi></button>
+              <button type="button" data-sub="cvbg" aria-selected="false"><span>مرکزی</span><bdi class="ltr mono">CVBG</bdi></button>
+              <button type="button" data-sub="mvbg" aria-selected="false"><span>مختلط</span><bdi class="ltr mono">MVBG</bdi></button>
+            </div>
+            <p class="vbg-note p-iso" id="vbg-note" hidden>نمونهٔ وریدی محیطی (PVBG) — برای بسیاری از ارزیابی‌های اسید–باز مفید است، ولی در شوک، هیپوتنشن، پرفیوژن ضعیف یا ایست قلبی توافقش با ABG کم می‌شود. PvO₂ جای PaO₂ نیست و تبدیل ثابت PvCO₂ به PaCO₂ انجام نمی‌شود.</p>
           </div>
           <div class="presets" id="presets" aria-label="کیس‌های آماده"></div>
           <div class="card inputs">
@@ -233,6 +243,11 @@ ul{padding:0;list-style:none;}
               <label class="field" id="wrap-pvo2" hidden><span class="flabel"><bdi class="ltr mono">PvO₂</bdi><span class="unit ltr">mmHg</span></span><input type="text" inputmode="decimal" autocomplete="off" data-k="pvo2" placeholder="40" aria-label="PvO2"></label>
               <label class="field"><span class="flabel"><bdi class="ltr mono">SpO₂</bdi><span class="unit ltr">%</span></span><input type="text" inputmode="decimal" autocomplete="off" data-k="spo2" placeholder="98" aria-label="SpO2"></label>
             </div>
+            <div class="grouplabel">تنظیمات — AG مرجع و تلورانس جبران آلکالوز متابولیک</div>
+            <div class="grid2">
+              <label class="field"><span class="flabel"><span>AG مرجع</span><span class="unit ltr">mmol/L</span></span><input type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" data-s="refag" placeholder="12" aria-label="Reference anion gap"></label>
+              <label class="field"><span class="flabel"><span>تلورانس جبران</span><span class="unit ltr">mmHg</span></span><select data-s="metalktol" id="set-tol" aria-label="Compensation tolerance"><option value="2">±2</option><option value="3">±3</option><option value="4">±4</option><option value="5" selected>±5</option></select></label>
+            </div>
             <button type="button" class="clear" id="clear-btn">پاک کردن مقادیر</button>
           </div>
         </div>
@@ -245,63 +260,73 @@ ul{padding:0;list-style:none;}
         <article class="card">
           <h2 class="rt">مقادیر مرجع</h2>
           <table class="rtable ltr" dir="ltr">
-            <thead><tr><th>Parameter</th><th>ABG (arterial)</th><th>VBG (peripheral)</th></tr></thead>
+            <thead><tr><th>Parameter</th><th>ABG (arterial)</th><th>PVBG (peripheral venous)</th></tr></thead>
             <tbody>
-              <tr><td>pH</td><td>7.35–7.45</td><td>7.31–7.41</td></tr>
-              <tr><td>PCO₂</td><td>PaCO₂ 35–45 mmHg</td><td>PvCO₂ 41–51 mmHg</td></tr>
-              <tr><td>HCO₃⁻</td><td>22–26 mmol/L</td><td>22–26 mmol/L</td></tr>
-              <tr><td>PO₂</td><td>PaO₂ 80–100 mmHg</td><td>PvO₂ 30–50 mmHg</td></tr>
-              <tr><td>SaO₂ / SvO₂</td><td>95–100%</td><td>SvO₂ 60–80%</td></tr>
+              <tr><td>pH</td><td>7.35–7.45</td><td>7.31–7.41*</td></tr>
+              <tr><td>PCO₂</td><td>PaCO₂ 35–45 mmHg</td><td>PvCO₂ 41–51 mmHg*</td></tr>
+              <tr><td>HCO₃⁻</td><td>22–26 mmol/L</td><td>22–26 mmol/L*</td></tr>
+              <tr><td>PO₂</td><td>PaO₂ 80–100 mmHg</td><td>PvO₂ 30–50 mmHg (NOT for oxygenation)</td></tr>
+              <tr><td>SO₂</td><td>SaO₂ 95–100%</td><td>SvO₂ 60–80% (peripheral)</td></tr>
+              <tr><td>ScvO₂ / SvO₂</td><td>—</td><td>ScvO₂ (CVBG) ≈ 70–75%* · SvO₂ (MVBG) 60–75%*</td></tr>
               <tr><td>BE</td><td>−2 to +2</td><td>≈ same (±2)</td></tr>
-              <tr><td>Lactate</td><td>&lt; 2 mmol/L</td><td>&lt; 2 mmol/L</td></tr>
-              <tr><td>Anion Gap</td><td>8–12 (without K⁺)</td><td>—</td></tr>
+              <tr><td>Lactate</td><td>&lt; 2 mmol/L</td><td>&lt; 2 mmol/L (venous sample accepted)</td></tr>
+              <tr><td>Anion Gap</td><td>lab-dependent — default ref 12 (without K⁺)</td><td>—</td></tr>
             </tbody>
           </table>
-          <div class="formula ltr" style="margin-top:10px">acidemia = pH &lt; 7.35   ·   alkalemia = pH &gt; 7.45</div>
+          <div class="formula ltr" style="margin-top:10px">acidemia = pH &lt; lower limit   ·   alkalemia = pH &gt; upper limit
+Use the sample-appropriate limits — do NOT apply arterial pH limits blindly to venous blood.
+* Venous intervals are approximate and laboratory / analyzer dependent; use your own lab's range.</div>
           <ul class="pnotes">
-            <li>در VBG، pH میانگین 0.03 پایین‌تر و PCO₂ میانگین 4–6 بالاتر است؛ 95٪ اختلاف pH در محدودهٔ ±0.1.</li>
-            <li>HCO₃⁻ در VBG معمولاً حدود 1 بالاتر است — برای acid–base قابل اتکا.</li>
-            <li>PvO₂ معادل PaO₂ نیست و برای oxygenation به کار نرود؛ SvO₂ مختلط جای VBG محیطی نیست.</li>
-            <li>روند BE را همراه PCO₂ و HCO₃⁻ تفسیر کن؛ بازهٔ مرجع آزمایشگاه و آنالایزر خودت را مبنا بگیر.</li>
+            <li>محدوده‌های وریدی تقریبی و وابسته به آزمایشگاه و آنالایزرند؛ محدودهٔ pH شریانی را کورکورانه روی نمونهٔ وریدی اعمال نکن و بازهٔ مرجع آزمایشگاه خودت را مبنا بگیر.</li>
+            <li>سه نوع نمونهٔ وریدی را یکی نگیر: محیطی (PVBG)، مرکزی (CVBG، با ScvO₂) و مختلط (MVBG، با کاتتر شریان ریوی و SvO₂). دقت و تفسیر هر کدام متفاوت است.</li>
+            <li>در VBG محیطی pH معمولاً 0.02–0.04 کمتر و PvCO₂ 2–6 mmHg بیشتر از شریانی است؛ ولی پراکندگی پهن است و در شوک یا پرفیوژن ضعیف محیطی غیرقابل‌پیش‌بینی می‌شود.</li>
+            <li>PvO₂ معادل PaO₂ نیست و برای oxygenation شریانی به کار نرود؛ SvO₂/ScvO₂ شاخص تعادل عرضه و مصرف اکسیژن‌اند، نه oxygenation شریانی.</li>
+            <li>هیچ تبدیل ثابتی از VBG به ABG در این ابزار اعمال نمی‌شود؛ اگر PaCO₂ یا PaO₂ دقیق لازم است، ABG بگیر.</li>
           </ul>
         </article>
 
         <article class="card">
           <h2 class="rt">الگوریتم شش‌گامی</h2>
           <div class="steps">
-            <div class="step"><span class="step-n">1</span><span class="step-t">نوع نمونه و اعتبار — شریانی یا وریدی؟ همخوانی pH، PCO₂ و HCO₃⁻ با Henderson–Hasselbalch؛ اگر نه، نمونه یا آنالایزر مشکوک است.</span></div>
-            <div class="step"><span class="step-n">2</span><span class="step-t">pH — پایین‌تر از 7.35 اسیدمی، بالاتر از 7.45 آلکالمی، بین این دو نرمال (ولی اختلال مختلط یا جبران‌شده را رد نمی‌کند).</span></div>
-            <div class="step"><span class="step-n">3</span><span class="step-t">اختلال اولیه — pH و PCO₂ مخالف ← تنفسی؛ موافق ← متابولیک. PCO₂ بالا ← اسیدوز تنفسی، پایین ← آلکالوز تنفسی، HCO₃⁻ پایین ← اسیدوز متابولیک، بالا ← آلکالوز متابولیک.</span></div>
-            <div class="step"><span class="step-n">4</span><span class="step-t">جبران — مقدار مورد انتظار را با فرمول‌های همین راهنما حساب کن؛ خارج از محدوده ← اختلال مختلط.</span></div>
-            <div class="step"><span class="step-n">5</span><span class="step-t">Anion Gap — در هر اسیدوز متابولیک: AG، AG تصحیح‌شده با آلبومین، Delta ratio و Delta gap.</span></div>
-            <div class="step"><span class="step-n">6</span><span class="step-t">بافتن بالینی — Lactate، K⁺، Cl⁻، آلبومین، دارو و توکسین، oxygenation با PaO₂/SpO₂؛ اگر تفسیر با بالین نمی‌خواند، به مختلط و خطای نمونه شک کن.</span></div>
+            <div class="step"><span class="step-n">1</span><span class="step-t">نوع نمونه و اعتبار — شریانی (ABG) یا وریدی (PVBG/CVBG/MVBG)؟ مقادیر و واحدها را اعتبارسنجی کن و همخوانی pH، PCO₂ و HCO₃⁻ را با معادلهٔ Henderson–Hasselbalch بسنج؛ اگر ناسازگار بود، تشخیص قطعی نده و نمونه/آنالایزر را مشکوک بدان.</span></div>
+            <div class="step"><span class="step-n">2</span><span class="step-t">pH — با محدودهٔ همان نوع نمونه: پایین‌تر اسیدمی، بالاتر آلکالمی، داخل محدوده نرمال (ولی pH نرمال اختلال مختلط یا مزمن جبران‌شده را رد نمی‌کند).</span></div>
+            <div class="step"><span class="step-n">3</span><span class="step-t">اختلال اولیه — جهت و بزرگی pH، PCO₂ و HCO₃⁻ را با هم بسنج: تغییر اولیهٔ PCO₂ ← تنفسی؛ تغییر اولیهٔ HCO₃⁻ ← متابولیک؛ در تنفسی، حاد/مزمن/حاد روی مزمن را از HCO₃⁻ و pH تفکیک کن.</span></div>
+            <div class="step"><span class="step-n">4</span><span class="step-t">جبران مورد انتظار — مقدار مورد انتظار را با فرمول‌های همین راهنما و تلورانس مشخص حساب کن؛ خارج از محدوده ← اختلال مختلط اضافه را بررسی کن؛ داخل محدوده ← جبران متناسب (که به‌تنهایی تشخیص قطعی نیست).</span></div>
+            <div class="step"><span class="step-n">5</span><span class="step-t">Anion Gap — در اسیدوز متابولیک: AG، AG تصحیح‌شده با آلبومین (g/dL) و اگر AG بالا و HCO₃⁻ زیر 24 بود: Delta ratio و Delta gap؛ AG مرجع قابل تنظیم است.</span></div>
+            <div class="step"><span class="step-n">6</span><span class="step-t">بافتن بالینی — لاکتات، K⁺، Cl⁻، آلبومین، دارو/توکسین، oxygenation با PaO₂/SpO₂، پرفیوژن و وضعیت بیمار؛ اگر با بالین نمی‌خواند به نمونه‌گیری، نوع نمونه و اختلال مختلط شک کن.</span></div>
           </div>
           <div class="sub-t">چیزهایی که نباید انجام دهی</div>
           <ul class="pnotes">
-            <li>PvO₂ را با PaO₂ مقایسه یا جایگزین نکن؛ از VBG برای شدت hypoxemia استفاده نکن.</li>
+            <li>PvO₂ را با PaO₂ مقایسه یا جایگزین نکن؛ از VBG برای شدت hypoxemia یا تنظیم FiO₂ استفاده نکن.</li>
+            <li>PvCO₂ را با PaCO₂ یکی فرض نکن و هیچ تبدیل ثابت یا برون‌یابی VBG→ABG را جای ABG به کار نبر.</li>
             <li>در شوک یا پرفیوژن ضعیف به اختلاف‌های معمول VBG/ABG بیش از حد اعتماد نکن.</li>
-            <li>یک pH نرمال، اختلال مختلط را رد نمی‌کند؛ PCO₂ و HCO₃⁻ را جداگانه ببین.</li>
+            <li>pH نرمال، اختلال مختلط یا مزمن جبران‌شده را رد نمی‌کند؛ pH نرمال با PCO₂ و HCO₃⁻ غیرنرمال و هم‌جهت به‌تنهایی «مختلط» نیست — می‌تواند جبران مزمن کامل باشد.</li>
+            <li>از یک عدد لاکتات به‌تنهایی تشخیص شوک نده؛ الگوی اسید–باز را با تشخیص علتی (سپسیس، DKA، نارسایی کلیه) یکی نگیر.</li>
           </ul>
         </article>
 
         <article class="card">
           <h2 class="rt">قواعد جبران</h2>
           <div class="fx"><div class="fx-t ltr">Metabolic acidosis — Winter's formula</div><div class="fx-d ltr">Expected PaCO₂ = 1.5 × HCO₃⁻ + 8 ± 2 mmHg
-Compensation completes in 12–24 h · PaCO₂ usually not below 10–15</div></div>
-          <div class="fx"><div class="fx-t ltr">Metabolic alkalosis</div><div class="fx-d ltr">Expected PaCO₂ = 0.7 × HCO₃⁻ + 21 ± 2 mmHg
-= 40 + 0.7 × (HCO₃⁻ − 24) · PaCO₂ usually ≤ 55</div></div>
-          <div class="fx"><div class="fx-t ltr">Respiratory acidosis — acute</div><div class="fx-d ltr">PaCO₂ ↑ 10 → HCO₃⁻ ↑ 1 (0.25–1.75) · ΔpH −0.08 · HCO₃⁻ usually ≤ 30</div></div>
-          <div class="fx"><div class="fx-t ltr">Respiratory acidosis — chronic (3–5 d)</div><div class="fx-d ltr">PaCO₂ ↑ 10 → HCO₃⁻ ↑ 3.5–4 · ΔpH −0.03 · HCO₃⁻ usually ≤ 38–45</div></div>
-          <div class="fx"><div class="fx-t ltr">Respiratory alkalosis — acute</div><div class="fx-d ltr">PaCO₂ ↓ 10 → HCO₃⁻ ↓ 2 (1–2) · ΔpH +0.08 · HCO₃⁻ usually ≥ 18</div></div>
-          <div class="fx"><div class="fx-t ltr">Respiratory alkalosis — chronic</div><div class="fx-d ltr">PaCO₂ ↓ 10 → HCO₃⁻ ↓ 4–5 · ΔpH +0.03 · HCO₃⁻ usually ≥ 12–15</div></div>
+Compensation reaches maximum in ~12–24 h · PaCO₂ usually not below 10–15</div></div>
+          <div class="fx"><div class="fx-t ltr">Metabolic alkalosis</div><div class="fx-d ltr">Expected PaCO₂ = 40 + 0.7 × (HCO₃⁻ − 24) ± tolerance
+Default tolerance ±5 mmHg · selectable ±2 to ±5 in the input settings
+If PaCO₂ is above the expected range, consider added respiratory acidosis / fatigue</div></div>
+          <div class="fx"><div class="fx-t ltr">Respiratory acidosis — acute</div><div class="fx-d ltr">Acute:   HCO₃⁻ ≈ 24 + 0.10 × ΔPaCO₂   ·   pH ≈ 7.40 − 0.008 × ΔPaCO₂
+Chronic (3–5 d): HCO₃⁻ ≈ 24 + 0.35 × ΔPaCO₂   ·   pH ≈ 7.40 − 0.003 × ΔPaCO₂
+Acute-on-chronic: HCO₃⁻ and pH fall between the acute and chronic predictions</div></div>
+          <div class="fx"><div class="fx-t ltr">Respiratory alkalosis — acute / chronic</div><div class="fx-d ltr">Acute:   HCO₃⁻ ≈ 24 − 0.20 × ΔPaCO₂   ·   pH ≈ 7.40 + 0.008 × ΔPaCO₂
+Chronic: HCO₃⁻ ≈ 24 − 0.45 × ΔPaCO₂   ·   pH ≈ 7.40 + 0.003 × ΔPaCO₂</div></div>
           <ul class="pnotes">
-            <li>جبران هیچ‌وقت pH را از 7.40 رد نمی‌کند؛ «بیش‌جبران» یعنی اختلال مختلط.</li>
-            <li>در اختلال ساده، PCO₂ و HCO₃⁻ هم‌جهت تغییر می‌کنند؛ خلاف هم ← مختلط.</li>
-            <li>pH نرمال با PCO₂ و HCO₃⁻ غیرنرمال و هم‌جهت ← مختلط؛ نمونه: pH 7.40، PaCO₂ 60، HCO₃⁻ 36.</li>
+            <li>جبران فیزیولوژیک pH را به سمت محدودهٔ طبیعی می‌برد، ولی اختلال اسید–باز اولیهٔ مخالف ایجاد نمی‌کند. یک pH نرمال، اختلال مختلط یا مزمن جبران‌شده را رد نمی‌کند.</li>
+            <li>در اختلال ساده PCO₂ و HCO₃⁻ هم‌جهت تغییر می‌کنند؛ اما هم‌جهت‌بودن با pH نرمال به‌تنهایی به معنای اختلال مختلط نیست. جهت و بزرگی pH، PCO₂ و HCO₃⁻ را با هم و با فرمول جبران بسنج.</li>
+            <li>جبران تنفسی مزمن را در نظر بگیر: تغییرات کلیوی 3–5 روز زمان می‌برد؛ pH نرمال با PCO₂ و HCO₃⁻ هر دو بالا می‌تواند اسیدوز تنفسی مزمن جبران‌شده باشد و اگر HCO₃⁻ از حداکثر جبران مزمن انتظار بیشتری داشته باشد، آلکالوز متابولیک هم‌زمان مطرح است.</li>
+            <li>اگر pH نرمال با PCO₂ و HCO₃⁻ هر دو پایین باشد، هم اسیدوز متابولیک جبران‌شده و هم آلکالوز تنفسی مزمن جبران‌شده ممکن است؛ با بالین و روند تفکیک کن.</li>
           </ul>
-          <div class="sub-t">الگوهای اختلال مختلط</div>
+          <div class="sub-t">الگوهای اختلال مختلط (تخمینی — نه اثبات قطعی)</div>
           <div class="fx"><div class="fx-t ltr">High-AG acidosis + Metabolic alkalosis</div><div class="fx-d ltr">Delta ratio &gt; 2 · Delta gap &gt; +6 · pH may be normal
-DKA + vomiting/NG suction · sepsis + diuretic · renal failure + vomiting</div></div>
+DKA + vomiting/NG suction · sepsis + diuretic · renal failure + vomiting
+Caveat: falsely high delta ratio in chronic respiratory acidosis with high baseline HCO₃⁻</div></div>
           <div class="fx"><div class="fx-t ltr">Metabolic acidosis + Respiratory alkalosis</div><div class="fx-d ltr">PaCO₂ below Winter's range, even with normal or alkaline pH
 Early sepsis · salicylates · liver failure · pregnancy · hypoxemia</div></div>
           <div class="fx"><div class="fx-t ltr">Metabolic acidosis + Respiratory acidosis</div><div class="fx-d ltr">PaCO₂ above Winter's range · severe acidemia
@@ -310,35 +335,39 @@ Cardiac arrest · septic shock + respiratory failure · COPD + high lactate · i
 COPD + loop diuretic/vomiting · hypoventilation + NG suction</div></div>
           <div class="fx"><div class="fx-t ltr">High-AG + Normal-AG acidosis</div><div class="fx-d ltr">Delta ratio 0.4–1.0
 DKA + diarrhea · lactic acidosis + excess saline · RTA + shock</div></div>
-          <div class="fx"><div class="fx-t ltr">Triple disorder</div><div class="fx-d ltr">Normal pH · low HCO₃⁻ · PaCO₂ below Winter's · Delta ratio &gt; 2
+          <div class="fx"><div class="fx-t ltr">Triple disorder</div><div class="fx-d ltr">Low HCO₃⁻ · PaCO₂ below Winter's range · Delta ratio &gt; 2 · pH may be normal or abnormal
 DKA + vomiting + hyperventilation · sepsis + renal failure + vomiting</div></div>
         </article>
 
         <article class="card">
           <h2 class="rt">Anion Gap و Delta–Delta</h2>
-          <div class="formula ltr">AG          = Na⁺ − (Cl⁻ + HCO₃⁻)              normal 8–12 (without K⁺; 12–16 with K⁺)
-AG_corr     = AG + 2.5 × (4 − Albumin [g/dL])   (Alb 2.0 → AG + 5)
-ΔAG         = AG_corr − 12
+          <div class="formula ltr">AG          = Na⁺ − (Cl⁻ + HCO₃⁻)
+AG_corr     = AG + 2.5 × (4 − Albumin [g/dL])        (Alb 2.0 g/dL → AG + 5)
+              unit check: albumin must be in g/dL (40 g/L = 4.0 g/dL)
+ΔAG         = AG_corr − AG_ref                        (AG_ref: lab-dependent, default 12)
 ΔHCO₃⁻      = 24 − HCO₃⁻
-Delta ratio = ΔAG / ΔHCO₃⁻ = (AG_corr − 12) / (24 − HCO₃⁻)
+Delta ratio = ΔAG / ΔHCO₃⁻ = (AG_corr − AG_ref) / (24 − HCO₃⁻)
+              ONLY when metabolic acidosis AND AG_corr &gt; AG_ref AND HCO₃⁻ &lt; 24
 Delta gap   = ΔAG − ΔHCO₃⁻
 
-Delta gap &gt; +6  → concomitant metabolic alkalosis
-Delta gap &lt; −6  → concomitant normal-AG (hyperchloremic) acidosis</div>
+Delta gap &gt; +6  → concomitant metabolic alkalosis (estimate)
+Delta gap &lt; −6  → concomitant normal-AG (hyperchloremic) acidosis (estimate)</div>
           <table class="rtable ltr" dir="ltr" style="margin-top:8px">
-            <thead><tr><th>Delta ratio</th><th>Interpretation</th></tr></thead>
+            <thead><tr><th>Delta ratio</th><th>Approximate interpretation (estimation tool)</th></tr></thead>
             <tbody>
-              <tr><td>&lt; 0.4</td><td>Normal-AG (hyperchloremic) acidosis only — diarrhea, RTA</td></tr>
+              <tr><td>&lt; 0.4</td><td>Predominantly normal-AG (hyperchloremic) acidosis — diarrhea, RTA</td></tr>
               <tr><td>0.4–1.0</td><td>High-AG + normal-AG acidosis (mixed) — DKA + diarrhea</td></tr>
               <tr><td>1.0–2.0</td><td>High-AG acidosis only — lactic acidosis, DKA</td></tr>
               <tr><td>&gt; 2.0</td><td>High-AG acidosis + metabolic alkalosis — DKA + vomiting</td></tr>
             </tbody>
           </table>
           <ul class="pnotes">
-            <li>نسخهٔ ساده‌تر: 0.8–1.2 خالص · زیر 0.8 مختلط با Normal-AG · بالای 1.2 همراه آلکالوز.</li>
-            <li>اگر HCO₃⁻ نرمال یا بالا باشد Delta ratio کاربرد ندارد؛ Delta gap را حساب کن. در اسیدوز تنفسی مزمن نسبت بالای کاذب ممکن است.</li>
+            <li>محدودهٔ مرجع AG وابسته به آزمایشگاه است؛ پیش‌فرض 12 (بدون K⁺) و در بخش تنظیمات ورودی‌ها قابل تغییر است — «8–12» را قاعدهٔ جهانی فرض نکن.</li>
+            <li>اگر آلبومین وارد نشده باشد، AG تصحیح‌نشده گزارش می‌شود و HAGMA ممکن است پنهان بماند. آلبومین پایین AG را پایین نشان می‌دهد؛ برای هر 1 g/dL زیر 4، حدود 2.5 به AG اضافه کن.</li>
+            <li>Delta ratio فقط وقتی محاسبه می‌شود که اسیدوز متابولیک با AG تصحیح‌شدهٔ بالا وجود داشته باشد؛ اگر HCO₃⁻ برابر یا بالای 24 باشد مخرج صفر/منفی می‌شود و محاسبه انجام نمی‌شود.</li>
+            <li>Delta ratio یک ابزار تخمینی است، نه اثبات قطعی اختلال مختلط؛ در اسیدوز تنفسی مزمن با HCO₃⁻ پایهٔ بالا می‌تواند بالای کاذب باشد.</li>
             <li>AG و HCO₃⁻ را از BMP سرم بگیر، نه HCO₃⁻ محاسبه‌شدهٔ گاز خون.</li>
-            <li>آلبومین پایین AG را پنهان می‌کند؛ برای هر 1 g/dL زیر 4، حدود 2.5 به AG اضافه کن.</li>
+            <li>HAGMA (آنتیون گپ بالا) و NAGMA (هایپرکلرمیک) را از هم جدا کن: علل HAGMA در GOLDMARK/MUDPILES؛ NAGMA در کارت بعدی.</li>
           </ul>
         </article>
 
@@ -365,13 +394,15 @@ MUDPILES
           <table class="rtable ltr" dir="ltr">
             <thead><tr><th>Lactate</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td>&lt; 2 mmol/L</td><td>Normal</td></tr>
-              <tr><td>2–4 mmol/L</td><td>High risk — reassess, correct perfusion</td></tr>
-              <tr><td>≥ 4 mmol/L</td><td>Severe — with hypotension = shock; aggressive resuscitation</td></tr>
+              <tr><td>&lt; 2 mmol/L</td><td>Normal — still interpret with trend and clinical context</td></tr>
+              <tr><td>2–4 mmol/L</td><td>Hyperlactatemia — reassess perfusion and clinical context; repeat serially</td></tr>
+              <tr><td>≥ 4 mmol/L</td><td>Marked hyperlactatemia — urgent clinical assessment; lactate alone does NOT establish shock</td></tr>
             </tbody>
           </table>
-          <div class="formula ltr" style="margin-top:8px">Lactate clearance (%) = (Lactate₀ − Lactate₁) / Lactate₀ × 100
-Favorable: ≥ 10–20% drop in the first 2 hours · normalisation within 24 h = better survival</div>
+          <div class="formula ltr" style="margin-top:8px">Hyperlactatemia = elevated lactate
+Lactic acidosis = elevated lactate WITH acidemia / low HCO₃⁻ (often high AG)
+Serial lactate measurements are part of clinical reassessment.
+No single clearance target (e.g. ≥ 10–20% in 2 h) or normalisation time is universal.</div>
           <div class="sub-t">انواع لاکتات</div>
           <div class="fx"><div class="fx-t ltr">Type A — ↓O₂ supply / ↑demand</div><div class="fx-d ltr">shock (septic, cardiogenic, hypovolemic, obstructive) · cardiac arrest/ROSC · severe hypoxemia · severe anemia · CO poisoning · limb or mesenteric ischemia · seizures · extreme exertion · severe asthma · burns</div></div>
           <div class="fx"><div class="fx-t ltr">Type B1 — underlying disease</div><div class="fx-d ltr">liver failure · renal failure · malignancy/lymphoma · thiamine deficiency · mitochondrial disease · HIV</div></div>
@@ -380,9 +411,9 @@ Favorable: ≥ 10–20% drop in the first 2 hours · normalisation within 24 h =
           <div class="fx"><div class="fx-t ltr">D-lactate — bacterial production</div><div class="fx-d ltr">short bowel syndrome · bacterial overgrowth · propylene glycol</div></div>
           <div class="sub-t">پرچم‌های خطر</div>
           <ul class="blist">
-            <li>لاکتات 4 یا بیشتر، افزایش پیش‌رونده، یا عدم پاک‌سازی در 2–4 ساعت.</li>
+            <li>لاکتات 4 یا بیشتر یا افزایش پیش‌رونده در اندازه‌گیری‌های سریال ← ارزیابی فوری بالینی.</li>
             <li>همراهی با هیپوتنشن، CRT بالای 3 ثانیه، mottling، الیگوری، گیجی، تاکیپنه.</li>
-            <li>لاکتات بالا با فشار خون نرمال = شوک پنهان؛ منبع را بگرد (سپسیس، ایسکمی مزانتر، انسداد روده، PE، تامپوناد قلبی).</li>
+            <li>لاکتات بالا با فشار خون نرمال به‌تنهایی شوک پنهان را ثابت نمی‌کند؛ باید پرفیوژن محیطی (CRT، mottling، انتهاهای سرد)، خروجی ادرار، وضعیت هوشیاری و بستر بالینی را با هم سنجید و علل Type A و B را بررسی کرد.</li>
             <li>اپینفرین، آگونیست‌های β2، متفورمین و الکل لاکتات را بدون هیپوپرفیوژن بالا می‌برند (Type B)؛ با پرفیوژن تطبیق بده.</li>
             <li>خطای نمونه: تورنیکهٔ طولانی، مشت‌کردن و تأخیر آنالیز لاکتات را کاذب بالا می‌برد.</li>
           </ul>
@@ -390,54 +421,87 @@ Favorable: ≥ 10–20% drop in the first 2 hours · normalisation within 24 h =
 
         <article class="card span2">
           <h2 class="rt">VBG یا ABG؟ مرزهای تصمیم</h2>
-          <div class="sub-t">VBG کافی است</div>
+          <div class="sub-t">VBG در چه مواردی مفید است</div>
           <ul class="blist">
-            <li>ارزیابی اولیهٔ acid–base در بسیاری از بیماران اورژانسی؛ پایش روند pH و PCO₂ وقتی تصمیم به PaO₂ وابسته نیست.</li>
-            <li>DKA، اسیدوز متابولیک، سپسیس و شرایطی که هدف اصلی acid–base است.</li>
-            <li>غربالگری hypercapnia: PvCO₂ زیر 45 عملاً hypercarbia را رد می‌کند (NPV حدود 99٪)؛ اگر بالای 45 بود با ABG تأیید کن یا بر اساس بالین درمان کن.</li>
-            <li>پایش لاکتات در سپسیس — نمونهٔ وریدی پذیرفتنی است.</li>
+            <li>ارزیابی Acid–Base در بسیاری از بیماران اورژانسی (pH و HCO₃⁻) وقتی تصمیم به PaO₂ و اندازه‌گیری دقیق PaCO₂ وابسته نیست؛ پایش روند pH/HCO₃⁻ و لاکتات سریال.</li>
+            <li>DKA و اسیدوز متابولیک برای پایش اسید–باز و لاکتات؛ در شوک و پرفیوژن ضعیف اعتماد به VBG محیطی کمتر می‌شود.</li>
+            <li>در بیماران منتخب، PvCO₂ می‌تواند ابزار غربالگری hypercapnia باشد؛ ولی حساسیت، ویژگی و NPV آن به جمعیت مطالعه و تعریف hypercapnia وابسته است و آستانهٔ ثابت جای ABG را نمی‌گیرد.</li>
+            <li>پایش لاکتات — نمونهٔ وریدی پذیرفتنی است، ولی تفسیر آن باید همراه با پرفیوژن و بالین باشد.</li>
           </ul>
           <div class="sub-t">ABG ترجیح داده می‌شود</div>
           <ul class="blist">
             <li>ارزیابی دقیق oxygenation و هر تصمیمی که به PaO₂ وابسته است (شدت hypoxemia، تنظیم FiO₂ و PEEP، نسبت PaO₂/FiO₂).</li>
-            <li>وقتی اختلاف شریانی–وریدی از نظر بالینی مهم است، یا شوک، پرفیوژن ضعیف محیطی یا ایست قلبی.</li>
-            <li>وقتی PvCO₂ نزدیک آستانهٔ تصمیم است یا بیمار پیچیده است (COPD با hypercapnia مشکوک، گیجی، کاندید NIV یا انتوباسیون).</li>
-            <li>پایش دقیق پاسخ به درمان با PCO₂ و pH، یا اختلال مختلط پیچیده.</li>
+            <li>شوک، هیپوتنشن، پرفیوژن ضعیف محیطی (CRT بالای 3 ثانیه، mottling، انتهاهای سرد، وازوپرسور) یا ایست قلبی.</li>
+            <li>وقتی اندازه‌گیری دقیق PaCO₂ یا PaO₂ درمان را عوض می‌کند: COPD exacerbation، نارسایی تنفسی، کاهش هوشیاری، تصمیم NIV یا انتوباسیون.</li>
+            <li>اختلال مختلط پیچیده، تنظیم تهویهٔ مکانیکی یا پایش دقیق پاسخ به درمان با PCO₂ و pH.</li>
           </ul>
           <div class="sub-t">VBG جای ABG را نمی‌گیرد</div>
           <ul class="blist">
-            <li>oxygenation و hypoxemia — PvO₂ را جای PaO₂ به کار نبر؛ اول SpO₂ و در صورت نیاز ABG.</li>
-            <li>شوک، هیپوتنشن، پرفیوژن ضعیف محیطی و ایست قلبی.</li>
-            <li>hypercapnia بالقوه خطرناک (COPD، کاهش هوشیاری، کاندید NIV/انتوباسیون) تا وقتی PvCO₂ بالای 45 است.</li>
+            <li>oxygenation و hypoxemia — PvO₂ را جای PaO₂ به کار نبر؛ ابتدا SpO₂ و در صورت نیاز ABG.</li>
+            <li>شوک، هیپوتنشن، پرفیوژن ضعیف محیطی و ایست قلبی — توافق VBG با ABG در این وضعیت‌ها بدتر و غیرقابل‌پیش‌بینی می‌شود.</li>
+            <li>hypercapnia بالقوه خطرناک (COPD، کاهش هوشیاری، کاندید NIV/انتوباسیون) وقتی اندازه‌گیری دقیق PaCO₂ جهت تصمیم لازم است.</li>
             <li>اختلال مختلط پیچیده، تنظیم تهویهٔ مکانیکی و پایش دقیق PCO₂.</li>
           </ul>
-          <div class="formula ltr" style="margin-top:10px">PvCO₂ &lt; 45 mmHg   → hypercarbia ruled out (NPV ≈ 99%)
-PvCO₂ ≥ 45 mmHg   → confirm with ABG, or treat on clinical picture
-PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
-ΔPCO₂ (central/mixed venous − arterial) &gt; 6 mmHg  → low cardiac output / flow  (normal 2–6)
-ΔPCO₂ &gt; 10 mmHg   → severe impairment</div>
-          <div class="fx"><div class="fx-t ltr">Normal circulation (peripheral VBG)</div><div class="fx-d ltr">pH −0.02 to −0.04 · ΔPCO₂ +2 to +6 mmHg · pH &amp; HCO₃⁻ interchangeable; PCO₂ only with the 45 screening rule</div></div>
-          <div class="fx"><div class="fx-t ltr">Severe sepsis / septic shock</div><div class="fx-d ltr">pH mean ~0.03 lower, wide spread · PCO₂ agreement poor (±17 to +24 mmHg) · only pH acceptable; PCO₂, HCO₃⁻, BE, PO₂ invalid → ABG</div></div>
-          <div class="fx"><div class="fx-t ltr">Shock, hypotension, poor peripheral perfusion</div><div class="fx-d ltr">unpredictable; pH gap up to 0.1–0.3 · large variable PCO₂ gap · peripheral blood not representative → ABG or central venous</div></div>
-          <div class="fx"><div class="fx-t ltr">Cardiac arrest / CPR</div><div class="fx-d ltr">pH gap up to 0.25 (7.15 vs 7.41) · ΔPCO₂ up to +40 (74 vs 32) · useless for ventilation; venous blood = stasis &amp; hypoperfusion → ABG</div></div>
-          <div class="fx"><div class="fx-t ltr">Prolonged tourniquet or fist pumping</div><div class="fx-d ltr">falsely low pH · falsely high PCO₂ · pre-analytical error — fix sampling</div></div>
-          <div class="fx"><div class="fx-t ltr">COPD / respiratory disease without shock</div><div class="fx-d ltr">pH −0.02 to −0.03 · mean ΔPCO₂ +3, range −8 to +20 · pH good; for hypercapnia use the PvCO₂ threshold 45</div></div>
+          <div class="formula ltr" style="margin-top:10px">No fixed VBG → ABG conversion is applied in this tool.
+PvCO₂ is NOT assumed to equal PaCO₂.
+Peripheral VBG (PVBG) · Central venous (CVBG) · Mixed venous (MVBG) are NOT interchangeable.
+ΔPCO₂ = PcvCO₂ − PaCO₂  (central/mixed venous, approximate normal 2–6 mmHg;
+                       peripheral VBG value unproven) — adjunct, not standalone diagnosis</div>
+          <div class="fx"><div class="fx-t ltr">Normal circulation (peripheral VBG)</div><div class="fx-d ltr">pH ~0.02–0.04 lower · PvCO₂ ~2–6 mmHg higher on average (wide spread)
+Useful for many acid–base assessments; not for arterial oxygenation; no fixed conversion</div></div>
+          <div class="fx"><div class="fx-t ltr">Sepsis / septic shock</div><div class="fx-d ltr">Peripheral VBG may become less representative of arterial values; agreement is not guaranteed.
+pH and bicarbonate may still provide useful information, but PvCO₂ should not be assumed equal to PaCO₂.
+Consider ABG when precise oxygenation or ventilation assessment is clinically necessary.
+Central venous and peripheral venous samples must not be treated as interchangeable.</div></div>
+          <div class="fx"><div class="fx-t ltr">Shock, hypotension, poor peripheral perfusion</div><div class="fx-d ltr">unpredictable; agreement with ABG poor · peripheral blood not representative
+→ ABG or central venous sample; interpret VBG with clinical caution</div></div>
+          <div class="fx"><div class="fx-t ltr">Cardiac arrest / CPR</div><div class="fx-d ltr">venous blood = stasis &amp; hypoperfusion; large artery–venous differences
+not reliable for ventilation or oxygenation → ABG (femoral, or radial if pulse present)</div></div>
+          <div class="fx"><div class="fx-t ltr">Prolonged tourniquet or fist pumping</div><div class="fx-d ltr">falsely low pH · falsely high PCO₂, K⁺ and lactate · pre-analytical error — fix sampling</div></div>
+          <div class="fx"><div class="fx-t ltr">COPD / respiratory disease without shock</div><div class="fx-d ltr">pH often reasonable, but PvCO₂ spread is wide; when precise PaCO₂ changes management (NIV, altered consciousness, respiratory failure) → ABG</div></div>
         </article>
 
         <article class="card span2">
           <h2 class="rt">شوک، ایست قلبی و نکات نمونه‌گیری</h2>
-          <div class="formula ltr">ΔPCO₂ = PvCO₂ − PaCO₂      (central/mixed venous normal 2–6 mmHg; peripheral VBG unproven)</div>
+          <div class="formula ltr">ΔPCO₂ = PcvCO₂ − PaCO₂   (central/mixed venous approximate normal 2–6 mmHg; peripheral VBG unproven)
+Higher values may indicate impaired flow — an adjunct to clinical assessment, not a standalone diagnosis.</div>
           <ul class="blist" style="margin-top:8px">
-            <li>پرفیوژن ضعیف محیطی (رنگ‌پریدگی، mottling، CRT بالای 3 ثانیه، انتهاهای سرد، وازوپرسور): VBG محیطی pH کاذب پایین و PvCO₂ و لاکتات کاذب بالا می‌دهد؛ به اختلاف‌های معمول VBG/ABG اعتماد نکن.</li>
-            <li>شوک سپتیک: توافق ABG و VBG فقط برای pH قابل قبول است (bias حدود 0.03)؛ برای PCO₂، HCO₃⁻، BE و PO₂ توافق ضعیف ← ABG.</li>
+            <li>سه نوع نمونهٔ وریدی را برچسب بزن و یکی نگیر: محیطی (PVBG)، مرکزی (CVBG، با ScvO₂) و مختلط (MVBG، کاتتر شریان ریوی). CVBG به MVBG نزدیک‌تر است ولی جای آن را نمی‌گیرد.</li>
+            <li>پرفیوژن ضعیف محیطی (رنگ‌پریدگی، mottling، CRT بالای 3 ثانیه، انتهاهای سرد، وازوپرسور): VBG محیطی ممکن است pH را کاذب پایین و PvCO₂ و لاکتات را بالاتر نشان دهد؛ به اختلاف‌های معمول VBG/ABG اعتماد نکن.</li>
+            <li>سپسیس/شوک سپتیک: VBG محیطی ممکن است نمایندهٔ خوبی از خون شریانی نباشد؛ pH و HCO₃⁻ می‌توانند اطلاعات مفیدی بدهند ولی توافق تضمین‌شده نیست؛ PvCO₂ را مساوی PaCO₂ فرض نکن؛ در صورت نیاز به ارزیابی دقیق oxygenation یا ventilation، ABG بگیر.</li>
             <li>شوک هیپوولمیک: وازوکانستریکشن محیطی و شنت خون به اندام‌های حیاتی، خون محیطی را از وضعیت بافتی دورتر می‌کند.</li>
-            <li>ایست قلبی و CPR: خون وریدی راکد و اسیدی است؛ VBG برای تنظیم تهویه یا oxygenation بی‌ارزش است. ABG از شریان فمورال (یا رادیال در صورت وجود نبض).</li>
+            <li>ایست قلبی و CPR: خون وریدی راکد و اسیدی است؛ VBG برای تنظیم تهویه یا oxygenation قابل اتکا نیست. ABG از شریان فمورال (یا رادیال در صورت وجود نبض).</li>
             <li>بعد از ROSC: تهویه روی normocapnia (PaCO₂ 35–45) و SpO₂ 94–98٪؛ از hyperoxia و hypocapnia پرهیز کن؛ ABG و لاکتات سریال.</li>
-            <li>کاتتر وریدی مرکزی را central venous برچسب بزن — با VBG محیطی یکی نیست (به mixed venous نزدیک‌تر است).</li>
             <li>خطای پیش‌آنالیتیک: حباب هوا PCO₂ را کاذب پایین و PO₂ را کاذب بالا می‌برد؛ تورنیکهٔ طولانی یا مشت‌کردن K⁺، لاکتات و PCO₂ را کاذب بالا؛ تأخیر آنالیز لاکتات بالاتر و pH تغییر.</li>
             <li>نمونهٔ کافی، مخلوط آرام، آنالیز سریع؛ برچسب venous/arterial و محل؛ خط شریانی: خون مرده را flush و دور بریز، سپس نمونهٔ آزاد.</li>
             <li>اگر تفسیر با بالین جور نیست: به نمونه‌گیری، نوع نمونه و اختلال مختلط شک کن.</li>
           </ul>
+        </article>
+
+        <article class="card span2">
+          <h2 class="rt">محدودهٔ کاربرد، سلب مسئولیت و منابع</h2>
+          <ul class="blist">
+            <li>این ابزار آموزشی و پشتیبان تصمیم بالینی است، نه جانشین ارزیابی بالینی، قضاوت پزشک/پرستار، پروتکل محلی یا تأیید آزمایشگاه. هر نتیجه پیش از اقدام باید با وضعیت بیمار، داروها، پرفیوژن و بازهٔ مرجع آزمایشگاه شما تطبیق داده شود.</li>
+            <li>الگوی اسید–باز با تشخیص علتی یکی نیست: از مقادیر گاز خون به‌تنهایی نمی‌توان سپسیس، DKA، شوک یا نارسایی کلیه را تشخیص داد؛ این‌ها نیازمند بستر بالینی و آزمایش‌های تکمیلی‌اند.</li>
+            <li>در شوک، پرفیوژن ضعیف، ایست قلبی، کاهش هوشیاری، COPD exacerbation و تصمیم‌های NIV/انتوباسیون یا هر موردی که دقت اندازه‌گیری PaCO₂/PaO₂ درمان را عوض می‌کند، ABG و تأیید بالینی لازم است.</li>
+            <li>مقادیر مرجع وریدی تقریبی و وابسته به آزمایشگاه‌اند؛ AG مرجع و تلورانس جبران آلکالوز متابولیک در بخش ورودی‌ها قابل تنظیم است.</li>
+          </ul>
+          <div class="sub-t">منابع (برای مطالعهٔ بیشتر)</div>
+          <ul class="pnotes">
+            <li>Henderson LJ (1908) و Hasselbalch KA (1916) — معادلهٔ Henderson–Hasselbalch.</li>
+            <li>Albert MS, Dell RB, Winters RW. Quantitative displacement of acid–base equilibrium in metabolic acidosis. Ann Intern Med. 1967 — Winter's formula.</li>
+            <li>Figge J, Rossing TH, Fencl V. The role of serum proteins in acid–base equilibria. J Lab Clin Med. 1991 — albumin-corrected anion gap.</li>
+            <li>Kraut JA, Madias NE. Serum anion gap: its uses and limitations in clinical medicine. Clin J Am Soc Nephrol. 2007.</li>
+            <li>Kraut JA, Madias NE. Lactic acidosis. N Engl J Med. 2014.</li>
+            <li>Weinberger SE, Schwartzstein RM, Weiss JW. Hypercapnia. N Engl J Med. 1989.</li>
+            <li>Kelly AM. Review article: can venous blood gas analysis replace arterial in emergency medical care? Emerg Med Australas. 2010.</li>
+            <li>Malatesha G, et al. Comparison of arterial and venous pH, bicarbonate, PCO2 and PO2 in initial emergency department assessment. Emerg Med J. 2007.</li>
+            <li>Byrne AL, et al. Peripheral venous and arterial blood gas analysis in adults: are they comparable? Respirology. 2014.</li>
+            <li>Evans L, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Crit Care Med / Intensive Care Med. 2021.</li>
+            <li>Jameson JL, et al. Harrison's Principles of Internal Medicine, 21st ed., 2022 · Hall JE, Hall ME. Guyton and Hall Textbook of Medical Physiology, 14th ed., 2020.</li>
+          </ul>
+          <div class="formula ltr" style="margin-top:8px">Citation details are given as author / journal / year only — no fabricated DOI or URL.
+For exact page numbers or the latest updates, check the original publication or a bibliographic database.</div>
         </article>
       </div>
     </section>
@@ -456,8 +520,9 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
 <script>
 /*
  * ABG / VBG interpretation engine (no dependencies, no network).
- * Thresholds, formulas, compensation rules, AG / Delta-Delta, lactate and VBG caveats
- * follow downloads/ABG-VBG-Clinical-Handout.md faithfully.
+ * Rules: sample-specific reference ranges, no fixed VBG -> ABG conversion,
+ * anion gap / delta ratio only with metabolic acidosis and elevated (corrected) AG,
+ * configurable reference AG and metabolic-alkalosis compensation tolerance.
  */
 (function (root) {
   'use strict';
@@ -485,8 +550,23 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
     if (x === null || x === undefined || !isFinite(x)) return '\u2014';
     return String(Math.round(x));
   }
-  function rng(a, b) { return nf(a, 1) + '\u2013' + nf(b, 1); }
-  function arrow(v, lo, hi) { return v < lo ? '\u2193' : v > hi ? '\u2191' : '\u2713'; }
+
+  var SAMPLE_INFO = {
+    abg:  { code: 'ABG',  fa: 'شریانی',        pco2Name: 'PaCO\u2082', o2Name: 'PaO\u2082', phRef: [7.35, 7.45], pco2Ref: [35, 45], refLabel: 'arterial' },
+    pvbg: { code: 'PVBG', fa: 'وریدی محیطی',   pco2Name: 'PvCO\u2082', o2Name: 'PvO\u2082', phRef: [7.31, 7.41], pco2Ref: [41, 51], refLabel: 'VBG approx.' },
+    cvbg: { code: 'CVBG', fa: 'وریدی مرکزی',   pco2Name: 'PvCO\u2082', o2Name: 'PvO\u2082', phRef: [7.31, 7.41], pco2Ref: [41, 51], refLabel: 'VBG approx.' },
+    mvbg: { code: 'MVBG', fa: 'وریدی مختلط',   pco2Name: 'PvCO\u2082', o2Name: 'PvO\u2082', phRef: [7.31, 7.41], pco2Ref: [41, 51], refLabel: 'VBG approx.' }
+  };
+
+  var SECTION_TITLES = [
+    'اختلال اولیهٔ اسید\u2013باز',
+    'جبران مورد انتظار',
+    'اختلال مختلط اضافه (احتمالی)',
+    'ارزیابی آنیون گپ',
+    'تفسیر لاکتات',
+    'ارزیابی اکسیژناسیون',
+    'محدودیت\u200cهای بالینی و هشدارها'
+  ];
 
   var CASES = [
     {
@@ -499,10 +579,10 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
         "Winter's: 1.5 \u00D7 6 + 8 = 17 \u00B1 2 \u2192 15\u201319  \u00B7  PaCO\u2082 18 \u2713",
         'AG = 130 \u2212 (94 + 6) = 30',
         'AG_corr = 30 + 2.5 \u00D7 (4 \u2212 3.4) = 31.5',
-        '\u0394AG = 19.5  \u00B7  \u0394HCO\u2083\u207B = 18  \u00B7  Delta ratio = 19.5 / 18 \u2248 1.09'
+        '\u0394AG = 31.5 \u2212 12 = 19.5  \u00B7  \u0394HCO\u2083\u207B = 24 \u2212 6 = 18  \u00B7  Delta ratio = 19.5 / 18 \u2248 1.08'
       ],
-      interpFa: '\u0627\u0633\u06CC\u062F\u0648\u0632 \u0645\u062A\u0627\u0628\u0648\u0644\u06CC\u06A9 high-AG \u062E\u0627\u0644\u0635 (\u06A9\u062A\u0648\u0627\u0633\u06CC\u062F\u0648\u0632) \u0628\u0627 \u062C\u0628\u0631\u0627\u0646 \u062A\u0646\u0641\u0633\u06CC \u0645\u0646\u0627\u0633\u0628\u061B \u0641\u0631\u0627\u06CC\u0646\u062F \u0627\u0636\u0627\u0641\u0647\u200C\u0627\u06CC \u0646\u06CC\u0633\u062A.',
-      tipFa: 'برای اسید–باز و K⁺ در DKA، VBG کافی است و تکرار ABG لازم نیست. K⁺ 5.2 با شروع انسولین می‌افتد؛ پایش K⁺ و بسته‌شدن AG (AG حداکثر 12 و HCO₃⁻ بالای 18) هدف درمان است.'
+      interpFa: '\u0627\u0633\u06CC\u062F\u0648\u0632 \u0645\u062A\u0627\u0628\u0648\u0644\u06CC\u06A9 high-AG \u062E\u0627\u0644\u0635 \u0628\u0627 \u062C\u0628\u0631\u0627\u0646 \u062A\u0646\u0641\u0633\u06CC \u0645\u062A\u0646\u0627\u0633\u0628\u061B \u0628\u0627 \u062F\u0627\u062F\u0647\u200C\u0647\u0627\u06CC \u0628\u0627\u0644\u06CC\u0646\u06CC (\u06AF\u0644\u0648\u06A9\u0632 \u0628\u0627\u0644\u0627\u060C \u06A9\u062A\u0648\u0646) \u0633\u0627\u0632\u06AF\u0627\u0631 \u0628\u0627 \u06A9\u062A\u0648\u0627\u0633\u06CC\u062F\u0648\u0632 \u062F\u06CC\u0627\u0628\u062A\u06CC \u2014 \u0648\u0644\u06CC \u062E\u0648\u062F \u06AF\u0627\u0632 \u062E\u0648\u0646 \u062A\u0634\u062E\u06CC\u0635 \u0639\u0644\u062A\u06CC \u0646\u0645\u06CC\u200C\u062F\u0647\u062F.',
+      tipFa: '\u0628\u0631\u0627\u06CC \u0627\u0633\u06CC\u062F\u2013\u0628\u0627\u0632 \u0648 K\u207A \u062F\u0631 DKA\u060C VBG \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u062F \u0628\u0647 \u06A9\u0627\u0631 \u0631\u0648\u062F \u062A\u0627 \u062A\u0634\u062E\u06CC\u0635 \u0628\u0647 ABG \u0648\u0627\u0628\u0633\u062A\u0647 \u0646\u06CC\u0633\u062A\u061B \u0648\u0644\u06CC \u062A\u0628\u062F\u06CC\u0644 \u062B\u0627\u0628\u062A VBG \u0628\u0647 ABG \u0627\u0639\u0645\u0627\u0644 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F. K\u207A 5.2 \u0628\u0627 \u0634\u0631\u0648\u0639 \u0627\u0646\u0633\u0648\u0644\u06CC\u0646 \u0645\u06CC\u200C\u0627\u0641\u062A\u062F\u061B \u067E\u0627\u06CC\u0634 K\u207A \u0648 \u0628\u0633\u062A\u0647\u200C\u0634\u062F\u0646 AG \u0628\u0627 \u0686\u0634\u0645\u06CC \u0627\u0633\u062A\u0627\u0646\u062F\u0627\u0631\u062F \u06A9\u062A\u0648\u0646\u0650 \u0628\u0627\u0644\u06CC\u0646 \u0647\u062F\u0641 \u062f\u0631\u0645\u0627\u0646 \u0627\u0633\u062A (\u0646\u0647 \u06CC\u06A9 \u0622\u0633\u062A\u0627\u0646\u0647\u0654 \u062B\u0627\u0628\u062A \u0628\u0631\u0627\u06CC \u0647\u0645\u0647).'
     },
     {
       id: 2, chip: '\u0634\u0648\u06A9 \u0633\u067E\u062A\u06CC\u06A9', type: 'abg',
@@ -514,10 +594,11 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
         "Winter's: 1.5 \u00D7 13 + 8 = 27.5 \u00B1 2 \u2192 25.5\u201329.5  \u00B7  PaCO\u2082 29 \u2713",
         'AG = 138 \u2212 (102 + 13) = 23',
         'AG_corr = 23 + 2.5 \u00D7 (4 \u2212 2.6) = 26.5',
-        '\u0394AG = 14.5  \u00B7  \u0394HCO\u2083\u207B = 11  \u00B7  Delta ratio = 14.5 / 11 \u2248 1.32'
+        '\u0394AG = 26.5 \u2212 12 = 14.5  \u00B7  \u0394HCO\u2083\u207B = 11  \u00B7  Delta ratio = 14.5 / 11 \u2248 1.32',
+        'Lactate 5.4 = marked hyperlactatemia \u2192 urgent clinical assessment; lactate alone does not establish shock'
       ],
-      interpFa: '\u0627\u0633\u06CC\u062F\u0648\u0632 \u0645\u062A\u0627\u0628\u0648\u0644\u06CC\u06A9 high-AG (\u0644\u0627\u06A9\u062A\u06CC\u06A9) \u0628\u0627 \u062C\u0628\u0631\u0627\u0646 \u062A\u0646\u0641\u0633\u06CC \u0645\u062A\u0646\u0627\u0633\u0628\u061B \u0634\u0648\u06A9 \u0633\u067E\u062A\u06CC\u06A9 (\u0644\u0627\u06A9\u062A\u0627\u062A \u0628\u0627\u0644\u0627 \u0647\u0645\u0631\u0627\u0647 \u0647\u06CC\u067E\u0648\u062A\u0646\u0634\u0646).',
-      tipFa: 'لاکتات را 2–4 ساعته دوباره بسنج؛ هدف کاهش 10–20٪ یا بیشتر در 2 ساعت اول. در شوک، VBG برای PCO₂ و HCO₃⁻ قابل اتکا نیست؛ ABG یا خون وریدی مرکزی بگیر.'
+      interpFa: '\u0627\u0633\u06CC\u062F\u0648\u0632 \u0645\u062A\u0627\u0628\u0648\u0644\u06CC\u06A9 High-AG \u0628\u0627 \u062C\u0628\u0631\u0627\u0646 \u062A\u0646\u0641\u0633\u06CC \u0645\u062A\u0646\u0627\u0633\u0628\u061B \u0644\u0627\u06A9\u062A\u0627\u062A 5.4 mmol/L \u0647\u0627\u06CC\u067E\u0631\u0644\u0627\u06A9\u062A\u0627\u062A\u0645\u06CC \u0634\u062F\u06CC\u062F \u0627\u0633\u062A \u0648 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0628\u0627\u0644\u06CC\u0646\u06CC \u0641\u0648\u0631\u06CC \u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u062F. \u0627\u0644\u06AF\u0648\u06CC \u0627\u0633\u06CC\u062F\u2013\u0628\u0627\u0632 \u0628\u0647\u200C\u062A\u0646\u0647\u0627\u06CC\u06CC \u062A\u0634\u062E\u06CC\u0635 \u0634\u0648\u06A9 \u0631\u0627 \u062B\u0628\u0648\u062A \u0646\u0645\u06CC\u200C\u06A9\u0646\u062F\u061B \u0628\u0627 \u0641\u0634\u0627\u0631 \u062E\u0648\u0646\u060C CRT\u060C \u067E\u0631\u0641\u06CC\u0648\u0698\u0646 \u0648 \u0628\u0633\u062A\u0631 \u0628\u0627\u0644\u06CC\u0646\u06CC \u0628\u0633\u0646\u062C.',
+      tipFa: '\u0644\u0627\u06A9\u062A\u0627\u062A \u0631\u0627 \u0628\u0647\u200C\u0635\u0648\u0631\u062A \u0633\u0631\u06CC\u0627\u0644 \u0647\u0645\u0631\u0627\u0647 \u0628\u0627 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u0645\u062C\u062F\u062F \u0628\u0627\u0644\u06CC\u0646\u06CC \u062A\u06A9\u0631\u0627\u0631 \u06A9\u0646\u061B \u0647\u062F\u0641 \u067E\u0627\u06A9\u200C\u0633\u0627\u0632\u06CC \u062B\u0627\u0628\u062A \u0628\u0631\u0627\u06CC \u0647\u0645\u0647 \u062A\u0639\u0631\u06CC\u0641 \u0646\u0634\u062F\u0647. \u062F\u0631 \u0634\u0648\u06A9/\u067E\u0631\u0641\u06CC\u0648\u0698\u0646 \u0636\u0639\u06CC\u0641 VBG \u0645\u062D\u06CC\u0637\u06CC \u0645\u0645\u06A9\u0646 \u0627\u0633\u062A \u0628\u0627 ABG \u0647\u0645\u062E\u0648\u0627\u0646 \u0646\u0628\u0627\u0634\u062F\u061B \u0627\u06AF\u0631 \u0627\u0631\u0632\u06CC\u0627\u0628\u06CC \u062F\u0642\u06CC\u0642 oxygenation \u06CC\u0627 ventilation \u0644\u0627\u0632\u0645 \u0627\u0633\u062A ABG \u0628\u06AF\u06CC\u0631.'
     },
     {
       id: 3, chip: 'COPD', type: 'abg',
@@ -526,26 +607,25 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
       dataLtr: 'ABG (room air): pH 7.29 \u00B7 PaCO\u2082 62 \u00B7 HCO\u2083\u207B 29 \u00B7 PaO\u2082 52 \u00B7 SpO\u2082 86% | Na\u207A 140 \u00B7 Cl\u207B 98 \u00B7 Alb 3.8',
       inputs: { type: 'abg', pH: '7.29', pco2: '62', hco3: '29', pao2: '52', spo2: '86', pvo2: '', na: '140', cl: '98', alb: '3.8', lactate: '' },
       calcLtr: [
-        '\u0394PaCO\u2082 = 22  \u2192  acute HCO\u2083\u207B \u2248 24 + 2.2 = 26.2  \u00B7  chronic \u2248 24 + 7.7 = 31.7',
-        'HCO\u2083\u207B 29 sits between 26.2 and 31.7',
-        'pH acute \u2248 7.22  \u00B7  pH chronic \u2248 7.33  \u2192  actual 7.29 in between',
-        'AG = 140 \u2212 (98 + 29) = 13 (normal)'
+        '\u0394PaCO\u2082 = 22  \u2192  acute HCO\u2083\u207B \u2248 24 + 0.10 \u00D7 22 = 26.2  \u00B7  chronic \u2248 24 + 0.35 \u00D7 22 = 31.7',
+        'HCO\u2083\u207B 29 sits between 26.2 and 31.7  \u00B7  pH 7.29 between acute 7.22 and chronic 7.33',
+        'AG = 140 \u2212 (98 + 29) = 13  \u00B7  AG_corr = 13 + 2.5 \u00D7 (4 \u2212 3.8) = 13.5 (near refAG 12; no metabolic acidosis \u2192 delta ratio not applied)'
       ],
-      interpFa: 'اسیدوز تنفسی حاد روی اسیدوز تنفسی مزمن (acute-on-chronic)، بدون اسیدوز متابولیک اضافه.',
-      tipFa: 'PaO\u2082 52 را فقط ABG نشان می‌دهد؛ VBG هیچ نمای oxygenation نمی‌دهد. هدف اکسیژن SpO\u2082 \u06F8\u06F8\u2013\u06F9\u06F2٪، NIV و درمان تشدید؛ PaCO\u2082 را با ABG پایش کن.'
+      interpFa: 'اسیدوز تنفسی حاد روی اسیدوز تنفسی مزمن (acute-on-chronic)؛ شواهدی از اسیدوز متابولیک اضافه دیده نمی‌شود (AG_corr نزدیک مرجع).',
+      tipFa: 'PaO\u2082 52 را فقط ABG نشان می‌دهد؛ VBG هیچ نمای oxygenation نمی‌دهد. هدف اکسیژن SpO\u2082 \u06F8\u06F8\u2013\u06F9\u06F2\u066A، NIV و درمان تشدید؛ PaCO\u2082 را با ABG پایش کن.'
     },
     {
       id: 4, chip: 'آلکالوز متابولیک', type: 'abg',
       titleFa: 'کیس ۴ — آلکالوز متابولیک: نارسایی قلب، دیورتیک و استفراغ',
       term: 'Metabolic alkalosis — heart failure, diuretic, vomiting',
-      dataLtr: 'ABG: pH 7.51 · PaCO₂ 47 · HCO₃⁻ 36 · PaO₂ 70 | Na⁺ 137 · K⁺ 2.7 · Cl⁻ 88 · Alb 3.6 · Lactate 1.4',
-      inputs: { type: 'abg', pH: '7.51', pco2: '47', hco3: '36', pao2: '70', spo2: '', pvo2: '', na: '137', cl: '88', alb: '3.6', lactate: '1.4' },
+      dataLtr: 'ABG: pH 7.51 · PaCO₂ 47 · HCO₃⁻ 36 · PaO₂ 70 | Na⁺ 137 · K⁺ 2.7 · Cl⁻ 90 · Alb 3.6 · Lactate 1.4',
+      inputs: { type: 'abg', pH: '7.51', pco2: '47', hco3: '36', pao2: '70', spo2: '', pvo2: '', na: '137', cl: '90', alb: '3.6', lactate: '1.4' },
       calcLtr: [
-        'Expected PaCO₂ = 0.7 × 36 + 21 = 46.2 ± 2 → 44.2–48.2  ·  PaCO₂ 47 ✓ (cap ≤ 55)',
-        'AG = 137 − (88 + 36) = 13 (normal)'
+        'Expected PaCO₂ = 40 + 0.7 × (36 − 24) = 48.4 ± 5 → 43.4–53.4  ·  PaCO₂ 47 ✓',
+        'AG = 137 − (90 + 36) = 11  ·  AG_corr = 11 + 2.5 × (4 − 3.6) = 12.0 (refAG 12, normal)'
       ],
-      interpFa: 'آلکالمی با HCO₃⁻ 36 ← آلکالوز متابولیک با جبران تنفسی متناسب؛ کمبود Cl⁻ و K⁺ (کلرید-پاسخ‌گو).',
-      tipFa: 'K⁺ 2.7 و Cl⁻ 88 را با KCl و نرمال سالین اصلاح کن؛ آلکالوز تا اصلاح K⁺ و Cl⁻ برنمی‌گردد. اگر PaCO₂ از 55 بالاتر رفت ← اسیدوز تنفسی اضافه یا خستگی تهویه.'
+      interpFa: 'آلکالمی با HCO₃⁻ 36 ← آلکالوز متابولیک با جبران تنفسی متناسب (فرمول 40 + 0.7 × (HCO₃⁻ − 24) با تلورانس پیش‌فرض ±5)؛ کمبود Cl⁻ و K⁺ سازگار با آلکالوز کلرید-پاسخ‌گو (با بالین).',
+      tipFa: 'K⁺ 2.7 و Cl⁻ 90 را با KCl و نرمال سالین اصلاح کن؛ آلکالوز تا اصلاح K⁺ و Cl⁻ برنمی‌گردد. اگر PaCO₂ بالاتر از محدودهٔ مورد انتظار جبران رفت ← اسیدوز تنفسی اضافه یا خستگی تهویه را بررسی کن.'
     },
     {
       id: 5, chip: 'سالیسیلات', type: 'abg',
@@ -554,27 +634,28 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
       dataLtr: 'ABG: pH 7.51 · PaCO₂ 22 · HCO₃⁻ 17 · PaO₂ 110 | Na⁺ 140 · Cl⁻ 101 · K⁺ 3.6 · Lactate 2.5 | serum salicylate high · tinnitus · tachypnea',
       inputs: { type: 'abg', pH: '7.51', pco2: '22', hco3: '17', pao2: '110', spo2: '', pvo2: '', na: '140', cl: '101', alb: '', lactate: '2.5' },
       calcLtr: [
-        'AG = 140 − (101 + 17) = 22  →  high-AG acidosis',
-        'Acute resp alkalosis compensation for PaCO₂ 22: HCO₃⁻ ≈ 24 − 2 × 1.8 = 20.4',
-        'HCO₃⁻ 17 < 20.4  →  additional metabolic acidosis',
-        'Delta ratio = 10 / 7 ≈ 1.43  (pure high-AG component)'
+        'AG = 140 − (101 + 17) = 22  (> refAG 12; albumin not entered → uncorrected AG)',
+        'Acute respiratory alkalosis for PaCO₂ 22: expected HCO₃⁻ ≈ 24 − 0.20 × 18 = 20.4',
+        'HCO₃⁻ 17 < 20.4 − 2.5  →  additional metabolic acidosis',
+        'ΔAG = 22 − 12 = 10  ·  ΔHCO₃⁻ = 24 − 17 = 7  ·  Delta ratio = 10 / 7 ≈ 1.43 (estimate)'
       ],
-      interpFa: 'اختلال مختلط: آلکالوز تنفسی حاد + اسیدوز متابولیک با آنیون گپ بالا.',
+      interpFa: 'اختلال مختلط: آلکالوز تنفسی حاد + اسیدوز متابولیک با آنیون گپ بالا (HAGMA)؛ Delta ratio تخمینی 1.43 با جزء High-AG خالص سازگار است.',
       tipFa: 'ادرار قلیایی (بیکربنات سدیم وریدی همراه کلرید پتاسیم) و مشاورهٔ سم‌شناسی؛ اندیکاسیون همودیالیز: سطح بسیار بالا، کاهش هوشیاری، ادم ریه، نارسایی کلیه. pH نزدیک نرمال، بیمار را «سالم» نشان نمی‌دهد.'
     },
     {
       id: 6, chip: 'CPR / ROSC', type: 'abg',
-      titleFa: 'کیس ۶ — ایست قلبی: گاز وریدی گمراه‌کننده در اورژانس، سپس بازگشت گردش خون',
+      titleFa: 'کیس ۶ — ایست قلبی: گاز وریدی گمراه‌کننده در CPR، سپس بازگشت گردش خون',
       term: 'Cardiac arrest — misleading VBG during CPR, then ROSC',
       dataLtr: 'During CPR — peripheral VBG: pH 7.05 · PvCO₂ 78 · Lactate 13 · SpO₂ 94% | After ROSC — ABG: pH 7.22 · PaCO₂ 42 · HCO₃⁻ 17 · PaO₂ 230 (FiO₂ 1.0) · Lactate 13',
       inputs: { type: 'abg', pH: '7.22', pco2: '42', hco3: '17', pao2: '230', spo2: '', pvo2: '', na: '', cl: '', alb: '', lactate: '13' },
       calcLtr: [
-        "Winter's: 1.5 × 17 + 8 = 33.5 ± 2 → 31.5–35.5",
-        'PaCO₂ 42 > 35.5  →  additional respiratory acidosis (relative hypoventilation)',
-        'Lactate 13 = ischemic load of CPR; oxygenation & ventilation come first here'
+        "Winter's: 1.5 × 17 + 8 = 33.5 ± 2 → 31.5–35.5  ·  PaCO₂ 42 > 35.5 → additional respiratory acidosis (relative hypoventilation)",
+        'AG not computed (Na⁺ / Cl⁻ not entered) → delta ratio not applied',
+        'Lactate 13 = marked hyperlactatemia with metabolic acidosis → urgent clinical assessment; lactate alone does not establish shock',
+        'VBG during CPR: no PvCO₂ → PaCO₂ conversion; venous stasis makes it unreliable for ventilation/oxygenation'
       ],
-      interpFa: 'اسیدوز متابولیک (لاکتیک) با جبران ناکافی تنفسی؛ VBG حین CPR نمای رکود بافتی است و برای تنظیم تهویه بی‌ارزش.',
-      tipFa: 'پس از ROSC: تهویه را روی normocapnia تنظیم کن (PaCO₂ \u06F3\u06F5\u2013\u06F4\u06F5)، SpO\u2082 را \u06F9\u06F4\u2013\u06F9\u06F8٪ نگه دار (پرهیز از hyperoxia) و علت ایست را درمان کن — با ABG و لاکتات سریال.'
+      interpFa: 'اسیدوز متابولیک (سازگار با اسیدوز لاکتیک) با جبران تنفسی ناکافی؛ VBG حین CPR نمای رکود بافتی است و برای تنظیم تهویه یا oxygenation قابل اتکا نیست.',
+      tipFa: 'پس از ROSC: تهویه را روی normocapnia تنظیم کن (PaCO₂ \u06F3\u06F5\u2013\u06F4\u06F5)، SpO\u2082 را \u06F9\u06F4\u2013\u06F9\u06F8\u066A نگه دار (پرهیز از hyperoxia) و علت ایست را درمان کن — با ABG و لاکتات سریال.'
     },
     {
       id: 7, chip: 'سه‌گانه', type: 'abg',
@@ -586,24 +667,26 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
         "Winter's: 1.5 × 18 + 8 = 35 ± 2 → 33–37  ·  PaCO₂ 30 < 33  →  additional respiratory alkalosis",
         'AG = 131 − (86 + 18) = 27',
         'AG_corr = 27 + 2.5 × (4 − 3.5) = 28.25',
-        'ΔAG ≈ 16.25  ·  ΔHCO₃⁻ = 6  ·  Delta ratio = 16.25 / 6 ≈ 2.71  →  additional metabolic alkalosis',
+        'ΔAG = 28.25 − 12 = 16.25  ·  ΔHCO₃⁻ = 24 − 18 = 6  ·  Delta ratio = 16.25 / 6 ≈ 2.71  →  additional metabolic alkalosis',
         'Delta gap = 16.25 − 6 = 10.25  (> +6)'
       ],
-      interpFa: 'سه اختلال هم‌زمان: اسیدوز متابولیک high-AG (DKA) + آلکالوز متابولیک (استفراغ) + آلکالوز تنفسی. pH 7.40 تصویر «نرمال» می‌سازد.',
-      tipFa: 'pH نرمال هیچ‌وقت اختلال مختلط را رد نمی‌کند؛ همیشه Winter’s و Delta ratio را حساب کن.'
+      interpFa: 'سه اختلال هم‌زمان: اسیدوز متابولیک High-AG (با بالین سازگار با DKA) + آلکالوز متابولیک (استفراغ) + آلکالوز تنفسی. pH 7.40 تصویر «نرمال» می‌سازد.',
+      tipFa: 'pH نرمال هیچ‌وقت اختلال مختلط را رد نمی‌کند؛ همیشه Winter’s، AG تصحیح‌شده و Delta ratio (فقط وقتی HCO₃⁻ پایین و AG بالاست) را بررسی کن.'
     },
     {
       id: 8, chip: 'آسم شدید (VBG)', type: 'vbg',
       titleFa: 'کیس ۸ — آسم شدید: دام «دی‌اکسید کربن نرمال» و نمونهٔ وریدی',
       term: 'Severe asthma — the "normal PCO₂" trap and VBG',
-      dataLtr: '22 y/o male · severe asthma · RR 32 · speaks in short words · SpO₂ 91% on room air | VBG: pH 7.42 · PvCO₂ 34 · HCO₃⁻ 21 · Lactate 1.8',
-      inputs: { type: 'vbg', pH: '7.42', pco2: '34', hco3: '21', pao2: '', spo2: '91', pvo2: '', na: '', cl: '', alb: '', lactate: '1.8' },
+      dataLtr: '22 y/o male · severe asthma · RR 32 · speaks in short words · SpO₂ 91% on room air | VBG (peripheral): pH 7.42 · PvCO₂ 34 · HCO₃⁻ 21 · Lactate 1.8',
+      inputs: { type: 'vbg', subtype: 'pvbg', pH: '7.42', pco2: '34', hco3: '21', pao2: '', spo2: '91', pvo2: '', na: '', cl: '', alb: '', lactate: '1.8' },
       calcLtr: [
-        'VBG "normal-looking"  ·  estimated PaCO₂ ≈ PvCO₂ − 3…5 = 29–31 mmHg',
-        'In tiring severe asthma, PCO₂ rising toward "normal" is a warning sign, not improvement',
-        'PvO₂ says nothing about PaO₂; SpO₂ 91% must be evaluated with ABG'
+        'VBG (PVBG) — no fixed PvCO₂ → PaCO₂ conversion is applied; PvCO₂ is NOT assumed equal to PaCO₂',
+        'pH 7.42 is above the approximate venous upper limit (7.41); PvCO₂ 34 is below the venous range (41–51)',
+        'Pattern consistent with respiratory alkalosis (VBG; acute vs chronic cannot be determined from VBG)',
+        'SpO₂ 91% on room air → oxygenation needs SpO₂ / ABG; PvO₂ is not PaO₂',
+        'In tiring severe asthma, PCO₂ rising toward "normal" is a warning sign, not improvement'
       ],
-      interpFa: 'VBG برای oxygenation و ارزیابی دقیق ventilatory failure کافی نیست؛ ABG لازم است.',
+      interpFa: 'الگوی اسید–باز بر حسب VBG با آلکالوز تنفسی سازگار است (تقریبی؛ تفکیک حاد/مزمن با VBG ممکن نیست)؛ oxygenation و ارزیابی ventilatory failure نیازمند ABG است.',
       tipFa: 'در آسم شدید: افت PaO₂ به زیر 60، یا PaCO₂ در حال افزایش یا «نرمال‌شدن» در بیمار خسته ← خطر ایست تنفسی؛ آمادهٔ انتوباسیون، منیزیوم سولفات IV و نبولایزر پیوسته.'
     }
   ];
@@ -612,418 +695,646 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
 
   function interpret(raw) {
     raw = raw || {};
-    var type = raw.type === 'vbg' ? 'vbg' : 'abg';
-    var isVbg = type === 'vbg';
+    var typeRaw = String(raw.type || 'abg');
+    var sample;
+    if (typeRaw === 'vbg' || typeRaw === 'pvbg' || typeRaw === 'cvbg' || typeRaw === 'mvbg') {
+      sample = (typeRaw === 'cvbg' || typeRaw === 'mvbg') ? typeRaw : 'pvbg';
+      if (raw.subtype === 'cvbg' || raw.subtype === 'mvbg' || raw.subtype === 'pvbg') sample = raw.subtype;
+    } else sample = 'abg';
+    var isVbg = sample !== 'abg';
+    var S = SAMPLE_INFO[sample];
+
     var pH = num(raw.pH), pco2 = num(raw.pco2), hco3 = num(raw.hco3);
     var na = num(raw.na), cl = num(raw.cl), alb = num(raw.alb), lac = num(raw.lactate);
-    var pao2 = num(raw.pao2), spo2 = num(raw.spo2), pvo2 = num(raw.pvo2);
+    var pao2 = num(raw.pao2), pvo2 = num(raw.pvo2), spo2 = num(raw.spo2);
+    var refAGraw = num(raw.refAG), tolRaw = num(raw.metAlkTol);
+    var refAG = (refAGraw !== null && refAGraw >= 5 && refAGraw <= 25) ? refAGraw : 12;
+    var tol = (tolRaw !== null && tolRaw >= 1 && tolRaw <= 8) ? tolRaw : 5;
 
-    if (pH === null || pco2 === null || hco3 === null) {
-      return { ok: false, reason: 'missing' };
+    function hasStr(k) { return raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== ''; }
+    var errors = [];
+    function bad(msg) { errors.push(msg); }
+
+    if (hasStr('pH') && pH === null) bad('مقدار pH عدد معتبر نیست.');
+    if (hasStr('pco2') && pco2 === null) bad('مقدار ' + S.pco2Name + ' عدد معتبر نیست.');
+    if (hasStr('hco3') && hco3 === null) bad('مقدار HCO₃⁻ عدد معتبر نیست.');
+    if (hasStr('na') && na === null) bad('مقدار Na⁺ عدد معتبر نیست.');
+    if (hasStr('cl') && cl === null) bad('مقدار Cl⁻ عدد معتبر نیست.');
+    if (hasStr('alb') && alb === null) bad('مقدار آلبومین عدد معتبر نیست.');
+    if (hasStr('lactate') && lac === null) bad('مقدار لاکتات عدد معتبر نیست.');
+    if (!isVbg && hasStr('pao2') && pao2 === null) bad('مقدار PaO₂ عدد معتبر نیست.');
+    if (isVbg && hasStr('pvo2') && pvo2 === null) bad('مقدار ' + S.o2Name + ' عدد معتبر نیست.');
+    if (hasStr('spo2') && spo2 === null) bad('مقدار SpO₂ عدد معتبر نیست.');
+    if (hasStr('refAG') && refAGraw === null) bad('مقدار AG مرجع عدد معتبر نیست (عدد پیش‌فرض 12).');
+    if (hasStr('refAG') && refAGraw !== null && (refAGraw < 5 || refAGraw > 25)) bad('AG مرجع باید بین 5 و 25 mmol/L باشد.');
+
+    if (errors.length) return { ok: false, reason: 'invalid', sample: sample, messages: errors };
+    if (pH === null || pco2 === null || hco3 === null) return { ok: false, reason: 'missing', sample: sample };
+
+    if (pH < 6.50 || pH > 7.90) bad('pH ' + nf(pH, 2) + ' خارج از محدودهٔ فیزیولوژیک ممکن/قابل اعتماد (6.50–7.90) است؛ مقدار یا واحد را بررسی کن.');
+    if (pco2 < 5 || pco2 > 150) bad(S.pco2Name + ' ' + nf(pco2, 1) + ' mmHg خارج از محدودهٔ ممکن (5–150) است؛ واحد (kPa؟) یا مقدار را بررسی کن.');
+    if (hco3 < 1 || hco3 > 60) bad('HCO₃⁻ ' + nf(hco3, 1) + ' mmol/L خارج از محدودهٔ ممکن (1–60) است.');
+    if (na !== null && (na <= 0 || na < 90 || na > 200)) bad('Na⁺ باید بین 90 و 200 mmol/L باشد' + (na <= 0 ? ' (مقدار صفر یا منفی نامعتبر است)' : '') + '.');
+    if (cl !== null && (cl <= 0 || cl < 40 || cl > 160)) bad('Cl⁻ باید بین 40 و 160 mmol/L باشد' + (cl <= 0 ? ' (مقدار صفر یا منفی نامعتبر است)' : '') + '.');
+    if (alb !== null) {
+      if (alb <= 0) bad('آلبومین نمی‌تواند صفر یا منفی باشد (واحد: g/dL).');
+      else if (alb > 10) bad('آلبومین ' + nf(alb, 1) + ' با واحد g/dL ناسازگار است؛ احتمالاً بر حسب g/L وارد شده — بر 10 تقسیم کن (مثلاً 40 g/L = 4.0 g/dL).');
+      else if (alb < 0.5) bad('آلبومین ' + nf(alb, 2) + ' g/dL به‌شدت پایین/نامحتمل است؛ مقدار و واحد را بررسی کن.');
     }
-    if (pH < 6.4 || pH > 8.0 || pco2 < 5 || pco2 > 200 || hco3 < 1 || hco3 > 70) {
-      return { ok: false, reason: 'range' };
-    }
+    if (lac !== null && (lac < 0 || lac > 30)) bad('لاکتات باید بین 0 و 30 mmol/L باشد (واحد mmol/L، نه mg/dL).');
+    if (!isVbg && pao2 !== null && (pao2 < 10 || pao2 > 700)) bad('PaO₂ باید بین 10 و 700 mmHg باشد.');
+    if (isVbg && pvo2 !== null && (pvo2 < 5 || pvo2 > 120)) bad(S.o2Name + ' باید بین 5 و 120 mmHg باشد.');
+    if (spo2 !== null && (spo2 < 40 || spo2 > 100)) bad('SpO₂ باید بین 40 و 100 درصد باشد.');
 
-    var pHr = isVbg ? [7.31, 7.41] : [7.35, 7.45];
-    var pco2r = isVbg ? [41, 51] : [35, 45];
-    var hco3r = [22, 26];
-    var basePco2 = 40;
-    var pco2e = isVbg ? pco2 - 4 : pco2;    // estimated arterial PCO2 for formulas (VBG: PvCO2 − 3…5)
-    var pco2Name = isVbg ? 'PvCO\u2082' : 'PaCO\u2082';
+    if (errors.length) return { ok: false, reason: 'invalid', sample: sample, messages: errors };
 
-    var findings = [];
-    var summary = [];
-    function add(sev, titleFa, term, ltr, bodyFa) {
-      findings.push({ sev: sev, titleFa: titleFa, term: term || '', ltr: ltr || '', bodyFa: bodyFa || '' });
-    }
+    var hints = [];
+    if (pco2 < 15) hints.push('مقدار ' + S.pco2Name + ' (' + nf(pco2, 1) + ' mmHg) کم است؛ اگر آن را بر حسب kPa وارد کرده‌ای، kPa × 7.5 = mmHg.');
+    if (lac !== null && lac > 15) hints.push('لاکتات ' + nf(lac, 1) + ' mmol/L بسیار بالاست؛ واحد (mmol/L در برابر mg/dL) را بررسی کن.');
+    if (!isVbg && pao2 !== null && pao2 < 20) hints.push('PaO₂ بسیار پایین است؛ واحد mmHg (نه kPa) و صحت نمونه را بررسی کن.');
 
-    /* ---------- Step 1: sample consistency (Henderson–Hasselbalch) ---------- */
+    /* ---------- Step 1: Henderson–Hasselbalch consistency ---------- */
     var expHco3 = 0.03 * pco2 * Math.pow(10, pH - 6.1);
-    var hhDiff = Math.abs(expHco3 - hco3);
-    var hhMismatch = hhDiff > 3.5 || hhDiff / Math.max(expHco3, 0.1) > 0.15;
-    summary.push('H\u2013H check: HCO\u2083\u207B ' + nf(expHco3, 1) + ' expected vs ' + nf(hco3, 1) + ' entered  ' + (hhMismatch ? '\u26A0 mismatch' : '\u2713'));
+    var predPH = 6.1 + Math.log10(hco3 / (0.03 * pco2));
+    var hPlus = 24 * pco2 / hco3;
+    var dPH = Math.abs(predPH - pH);
+    var relH = Math.abs(expHco3 - hco3) / Math.max(expHco3, 0.1);
+    var hhMismatch = dPH > 0.06 || relH > 0.20;
+    var hhLines = [
+      'H–H check: expected HCO₃⁻ = 0.03 × ' + nf(pco2, 1) + ' × 10^(' + nf(pH, 2) + ' − 6.1) = ' + nf(expHco3, 1) + ' mmol/L (entered ' + nf(hco3, 1) + ')',
+      'H–H check: predicted pH = 6.1 + log10(' + nf(hco3, 1) + ' / (0.03 × ' + nf(pco2, 1) + ')) = ' + predPH.toFixed(3) + ' (entered ' + pH.toFixed(2) + ' · Δ ' + dPH.toFixed(3) + ')',
+      'Kassirer–Bleich: H⁺ = 24 × ' + nf(pco2, 1) + ' / ' + nf(hco3, 1) + ' = ' + nf(hPlus, 1) + ' nmol/L'
+    ];
     if (hhMismatch) {
-      add('warn', 'نمونه با Henderson–Hasselbalch همخوان نیست', 'Sample / analyzer check',
-        'HCO\u2083\u207B ' + nf(hco3, 1) + ' entered  vs  ' + nf(expHco3, 1) + ' expected from pH & PCO\u2082',
-        'pH، PCO₂ و HCO₃⁻ با هم همخوان نیستند؛ نمونه یا آنالایزر را مشکوک بدان (حباب هوا، تأخیر آنالیز، نوع نمونه یا خطای درج).');
+      return {
+        ok: false, reason: 'hh', sample: sample, summary: hhLines,
+        messages: [
+          'pH، ' + S.pco2Name + ' و HCO₃⁻ با معادلهٔ Henderson–Hasselbalch همخوان نیستند (pH پیش‌بینی‌شده ' + predPH.toFixed(2) + ' در برابر pH واردشده ' + pH.toFixed(2) + '؛ HCO₃⁻ مورد انتظار ' + nf(expHco3, 1) + ' در برابر ' + nf(hco3, 1) + ').',
+          'به همین دلیل تشخیص قطعی اسید–باز صادر نشد. حباب هوا، تأخیر آنالیز، نوع نمونه، واحد یا خطای درج را بررسی کن و در صورت لزوم نمونه را تکرار کن.'
+        ]
+      };
     }
 
-    /* ---------- Step 2: pH ---------- */
+    /* ---------- state ---------- */
+    var sections = [];
+    for (var si = 0; si < 7; si++) sections.push({ n: si + 1, titleFa: SECTION_TITLES[si], items: [] });
+    function add(sec, sev, titleFa, term, ltr, bodyFa) {
+      sections[sec - 1].items.push({ sev: sev, titleFa: titleFa, term: term || '', ltr: ltr || '', bodyFa: bodyFa || '' });
+    }
+    var summary = hhLines.slice();
+    summary.push('H–H consistency ✓');
+
+    var pHr = S.phRef, pco2r = S.pco2Ref;
     var phCode = pH < pHr[0] ? 'acidemia' : pH > pHr[1] ? 'alkalemia' : 'normal';
     var pHword = phCode === 'acidemia' ? 'اسیدمی' : phCode === 'alkalemia' ? 'آلکالمی' : 'pH نرمال';
     var pHterm = phCode === 'acidemia' ? 'Acidemia' : phCode === 'alkalemia' ? 'Alkalemia' : 'Normal pH';
-    var pHbody = phCode === 'normal'
-      ? 'pH در محدودهٔ مرجع است؛ اما pH نرمال اختلال مختلط یا جبران‌شده را رد نمی‌کند — PCO₂ و HCO₃⁻ را جداگانه ببین.'
-      : (phCode === 'acidemia' ? 'pH پایین‌تر از محدودهٔ مرجع ← اسیدمی.' : 'pH بالاتر از محدودهٔ مرجع ← آلکالمی.');
-    if (isVbg) pHbody += ' محدودهٔ مرجع VBG حدود 0.03 پایین‌تر از شریانی است (7.31–7.41).';
-    add(phCode === 'normal' ? 'ok' : 'warn', 'گام ۲ — ' + pHword, pHterm,
-      'pH ' + nf(pH, 2) + '   ref ' + pHr[0].toFixed(2) + '\u2013' + pHr[1].toFixed(2), pHbody);
+    var pHbody;
+    if (phCode === 'normal') {
+      pHbody = 'pH در محدودهٔ مرجع ' + (isVbg ? 'تقریبی وریدی' : 'شریانی') + ' است؛ اما pH نرمال اختلال مختلط یا مزمن جبران‌شده را رد نمی‌کند — جهت و بزرگی ' + S.pco2Name + ' و HCO₃⁻ را با هم ببین.';
+    } else if (phCode === 'acidemia') {
+      pHbody = 'pH پایین‌تر از محدودهٔ مرجع (' + pHr[0].toFixed(2) + '–' + pHr[1].toFixed(2) + ') ← اسیدمی.';
+    } else {
+      pHbody = 'pH بالاتر از محدودهٔ مرجع (' + pHr[0].toFixed(2) + '–' + pHr[1].toFixed(2) + ') ← آلکالمی.';
+    }
+    if (isVbg) pHbody += ' محدودهٔ مرجع وریدی تقریبی و وابسته به آزمایشگاه است؛ محدودهٔ شریانی را روی خون وریدی اعمال نکن.';
+    var phFinding = {
+      sev: phCode === 'normal' ? 'ok' : 'warn', titleFa: 'گام ۲ — ' + pHword, term: pHterm,
+      ltr: 'pH ' + nf(pH, 2) + '   ref ' + pHr[0].toFixed(2) + '–' + pHr[1].toFixed(2) + ' (' + S.refLabel + ')',
+      bodyFa: pHbody
+    };
 
-    summary.push(type.toUpperCase() + '  \u00B7  pH ' + nf(pH, 2) + ' ' + arrow(pH, pHr[0], pHr[1]) + ' (' + pHr[0].toFixed(2) + '\u2013' + pHr[1].toFixed(2) + ')');
-    summary.push(pco2Name + ' ' + nf(pco2, 1) + ' mmHg ' + arrow(pco2, pco2r[0], pco2r[1]) + ' (' + pco2r[0] + '\u2013' + pco2r[1] + ')');
-    summary.push('HCO\u2083\u207B ' + nf(hco3, 1) + ' mmol/L ' + arrow(hco3, hco3r[0], hco3r[1]) + ' (22\u201326)');
-    if (isVbg) summary.push('est. PaCO\u2082 \u2248 ' + nz(pco2 - 5) + '\u2013' + nz(pco2 - 3) + ' mmHg  (PvCO\u2082 \u2212 5\u2026\u2212 3; approximate)');
+    summary.push(S.code + '  ·  pH ' + nf(pH, 2) + ' (' + pHr[0].toFixed(2) + '–' + pHr[1].toFixed(2) + ')');
+    summary.push(S.pco2Name + ' ' + nf(pco2, 1) + ' mmHg (ref ' + pco2r[0] + '–' + pco2r[1] + ')');
+    summary.push('HCO₃⁻ ' + nf(hco3, 1) + ' mmol/L (ref 22–26)');
 
-    /* ---------- Steps 3 & 4: primary disorder + compensation ---------- */
-    var lowH = hco3 < 22, highH = hco3 > 26;
-    var lowP = pco2 < pco2r[0], highP = pco2 > pco2r[1];
+    /* pre-compute AG so classification can use it */
+    var ag = (na !== null && cl !== null) ? na - (cl + hco3) : null;
+    var hasAlb = alb !== null;
+    var agCorr = ag === null ? null : (hasAlb ? ag + 2.5 * (4 - alb) : ag);
+    var agHighFlag = (agCorr !== null && agCorr > refAG);
+
     var metAcid = false, metAlk = false, respAcid = false, respAlk = false;
-    var metAcidKind = null;       // 'high' | 'normal'
-    var respAcidPattern = null;   // 'acute' | 'chronic' | 'acute-on-chronic'
-    var respAlkPattern = null;    // 'acute' | 'chronic'
-    var agFinding = null;
+    var metAcidKind = null, respAcidPattern = null, respAlkPattern = null;
     var deltaRatio = null, deltaGap = null;
+    var primary = null;
+    var extraPrimary = [];
+    var unbalanced = false;
+    function addExtra(sev, titleFa, term, ltr, bodyFa) { extraPrimary.push({ sev: sev, titleFa: titleFa, term: term || '', ltr: ltr || '', bodyFa: bodyFa || '' }); }
+
+    var vbgApprox = isVbg ? ' در VBG، PvCO₂ معمولاً 2–6 mmHg بالاتر از PaCO₂ است؛ این مقایسهٔ تقریبی است و برای تصمیم قطعی ABG لازم است.' : '';
 
     function runMetAcid() {
       metAcid = true;
+      if (!primary) primary = 'metAcid';
       var mid = 1.5 * hco3 + 8, lo = mid - 2, hi = mid + 2;
-      summary.push("Winter's: exp PaCO\u2082 = 1.5\u00D7" + nf(hco3, 1) + '+8 = ' + nf(mid, 1) + ' \u00B1 2 \u2192 ' + nf(lo, 1) + '\u2013' + nf(hi, 1));
-      var noteVbg = isVbg ? ' (در VBG، PvCO₂ به‌جای PaCO₂ با تخمین PaCO₂ ≈ PvCO₂ − 4 سنجیده شد؛ تقریبی است.)' : '';
-      if (pco2e > hi) {
+      var inR = pco2 >= lo && pco2 <= hi;
+      var ltr = "Winter's: Expected PaCO₂ = 1.5 × HCO₃⁻ + 8 = 1.5 × " + nf(hco3, 1) + " + 8 = " + nf(mid, 1) + " ± 2 → " + nf(lo, 1) + "–" + nf(hi, 1) + " mmHg"
+        + "\nentered " + S.pco2Name + " = " + nf(pco2, 1) + " mmHg";
+      summary.push("Winter's: exp PaCO₂ = 1.5×" + nf(hco3, 1) + " + 8 = " + nf(mid, 1) + " ± 2 → " + nf(lo, 1) + "–" + nf(hi, 1));
+      add(2, inR ? 'ok' : 'warn',
+        'جبران تنفسی مورد انتظار (Winter’s) — ' + (inR ? 'متناسب' : (pco2 > hi ? 'کمتر از انتظار' : 'بیش از انتظار')),
+        "Winter's formula — expected PaCO₂", ltr + "\n" + S.pco2Name + " " + nf(pco2, 1) + " " + (inR ? '∈' : '∉') + " " + nf(lo, 1) + "–" + nf(hi, 1) + (inR ? '  ✓' : ''),
+        'در اسیدوز متابولیک، جبران فیزیولوژیک افزایش تهویه است؛ PaCO₂ مورد انتظار با فرمول Winter’s (1.5 × HCO₃⁻ + 8 با تلورانس ±2) محاسبه شد. ' +
+        (inR ? 'مقدار اندازه‌گیری‌شده داخل محدوده است ← جبران تنفسی متناسب (جبران حداکثر در حدود 12–24 ساعت کامل می‌شود).'
+             : (pco2 > hi ? 'PaCO₂ بالاتر از محدودهٔ مورد انتظار است ← جبران تنفسی کافی نیست و اسیدوز تنفسی هم‌زمان (خستگی عضلات تهویه، بیماری راه هوایی/ریه، تهویهٔ ناکافی) مطرح است.'
+                          : 'PaCO₂ پایین‌تر از محدودهٔ مورد انتظار است ← آلکالوز تنفسی هم‌زمان مطرح است.')) + vbgApprox);
+      if (pco2 > hi) {
         respAcid = true;
-        summary.push('PaCO\u2082 ' + nf(pco2e, 1) + ' > ' + nf(hi, 1) + '  \u2192  additional respiratory acidosis');
-        add('danger', 'جبران تنفسی کافی نیست — اسیدوز تنفسی اضافه', 'Additional respiratory acidosis',
-          'PaCO\u2082 ' + nf(pco2e, 1) + '  >  expected ' + nf(lo, 1) + '\u2013' + nf(hi, 1) + '  \u2192  high',
-          'PaCO₂ بالاتر از محدودهٔ Winter’s ← اسیدوز تنفسی هم‌زمان (خستگی عضلات تهویه، بیماری راه هوایی یا ریه، تهویهٔ ناکافی).' + noteVbg);
-      } else if (pco2e < lo) {
+        summary.push(S.pco2Name + ' ' + nf(pco2, 1) + ' > ' + nf(hi, 1) + ' → above Winter’s range (additional respiratory acidosis)');
+        add(3, 'danger', 'اسیدوز تنفسی اضافه', 'Possible additional respiratory acidosis',
+          S.pco2Name + ' ' + nf(pco2, 1) + '  >  expected ' + nf(lo, 1) + '–' + nf(hi, 1),
+          'چون ' + S.pco2Name + ' از حداکثر جبران مورد انتظار بالاتر است، یک اسیدوز تنفسی هم‌زمان مطرح می‌شود؛ علت را با بالین بررسی کن.' + vbgApprox);
+      } else if (pco2 < lo) {
         respAlk = true;
-        summary.push('PaCO\u2082 ' + nf(pco2e, 1) + ' < ' + nf(lo, 1) + '  \u2192  additional respiratory alkalosis');
-        add('warn', 'آلکالوز تنفسی اضافه', 'Additional respiratory alkalosis',
-          'PaCO\u2082 ' + nf(pco2e, 1) + '  <  expected ' + nf(lo, 1) + '\u2013' + nf(hi, 1) + '  \u2192  low',
-          'PaCO₂ پایین‌تر از محدودهٔ Winter’s ← آلکالوز تنفسی هم‌زمان (درد، هیپوکسی، سپسیس، بارداری، سالیسیلات).' + noteVbg);
-      } else {
-        summary.push('PaCO\u2082 ' + nf(pco2e, 1) + ' \u2208 ' + nf(lo, 1) + '\u2013' + nf(hi, 1) + '  \u2713  appropriate');
-        add('ok', 'جبران تنفسی متناسب', "Winter's formula \u2014 appropriate",
-          'PaCO\u2082 ' + nf(pco2e, 1) + ' \u2208 ' + nf(lo, 1) + '\u2013' + nf(hi, 1) + '  \u2713',
-          'اسیدوز متابولیک با جبران تنفسی متناسب؛ اختلال تنفسی اضافه‌ای دیده نمی‌شود. جبران حداکثر در 12–24 ساعت کامل می‌شود و PaCO₂ معمولاً زیر 10–15 نمی‌رود.' + noteVbg);
+        summary.push(S.pco2Name + ' ' + nf(pco2, 1) + ' < ' + nf(lo, 1) + ' → below Winter’s range (additional respiratory alkalosis)');
+        add(3, 'warn', 'آلکالوز تنفسی اضافه', 'Possible additional respiratory alkalosis',
+          S.pco2Name + ' ' + nf(pco2, 1) + '  <  expected ' + nf(lo, 1) + '–' + nf(hi, 1),
+          'چون ' + S.pco2Name + ' از حداقل جبران مورد انتظار پایین‌تر است، یک آلکالوز تنفسی هم‌زمان (درد، هیپوکسی، سپسیس، بارداری، سالیسیلات) مطرح می‌شود؛ این یافته تخمینی است.' + vbgApprox);
       }
     }
 
     function runMetAlk() {
       metAlk = true;
-      var mid = 0.7 * hco3 + 21, lo = mid - 2, hi = mid + 2;
-      summary.push('Met alkalosis: exp PaCO\u2082 = 0.7\u00D7' + nf(hco3, 1) + '+21 = ' + nf(mid, 1) + ' \u00B1 2 \u2192 ' + nf(lo, 1) + '\u2013' + nf(hi, 1) + '  (cap 55)');
-      var noteVbg = isVbg ? ' (تخمین PaCO₂ از PvCO₂؛ تقریبی.)' : '';
-      if (pco2 > 55) {
+      if (!primary) primary = 'metAlk';
+      var mid = 40 + 0.7 * (hco3 - 24), lo = mid - tol, hi = mid + tol;
+      var inR = pco2 >= lo && pco2 <= hi;
+      var ltr = 'Expected PaCO₂ = 40 + 0.7 × (HCO₃⁻ − 24) = 40 + 0.7 × (' + nf(hco3, 1) + ' − 24) = ' + nf(mid, 1) + ' ± ' + tol + ' → ' + nf(lo, 1) + '–' + nf(hi, 1) + ' mmHg'
+        + '\nentered ' + S.pco2Name + ' = ' + nf(pco2, 1) + ' mmHg';
+      summary.push('Met alkalosis: exp PaCO₂ = 40 + 0.7×(' + nf(hco3, 1) + '−24) = ' + nf(mid, 1) + ' ± ' + tol + ' → ' + nf(lo, 1) + '–' + nf(hi, 1));
+      add(2, inR ? 'ok' : 'warn',
+        'جبران تنفسی (هیپوونتیلاسیون) — ' + (inR ? 'متناسب' : (pco2 > hi ? 'بیش از انتظار' : 'کمتر از انتظار')),
+        'Metabolic alkalosis — expected PaCO₂', ltr + '\n' + S.pco2Name + ' ' + nf(pco2, 1) + ' ' + (inR ? '∈' : '∉') + ' ' + nf(lo, 1) + '–' + nf(hi, 1) + (inR ? '  ✓' : ''),
+        'در آلکالوز متابولیک جبران فیزیولوژیک هیپوونتیلاسیون است؛ PaCO₂ مورد انتظار با فرمول 40 + 0.7 × (HCO₃⁻ − 24) و تلورانس ±' + tol + ' mmHg (قابل تنظیم) محاسبه شد. ' +
+        (inR ? 'مقدار داخل محدوده است ← جبران متناسب.' : (pco2 > hi ? 'مقدار بالاتر از محدوده ← اسیدوز تنفسی هم‌زمان یا خستگی تهویه مطرح است.' : 'مقدار پایین‌تر از محدوده ← آلکالوز تنفسی هم‌زمان مطرح است.')) + vbgApprox);
+      if (pco2 > hi) {
         respAcid = true;
-        summary.push('PaCO\u2082 ' + nf(pco2e, 1) + ' > 55 (cap)  \u2192  additional respiratory acidosis / fatigue');
-        add('danger', 'آلکالوز متابولیک + اسیدوز تنفسی اضافه', 'Metabolic alkalosis + Respiratory acidosis',
-          'PaCO\u2082 ' + nf(pco2e, 1) + '  >  55  (compensation cap)',
-          'PaCO₂ بالای سقف جبران (55) ← اسیدوز تنفسی اضافه یا خستگی تهویه.');
-      } else if (pco2e > hi) {
-        respAcid = true;
-        summary.push('PaCO\u2082 ' + nf(pco2e, 1) + ' > ' + nf(hi, 1) + '  \u2192  additional respiratory acidosis');
-        add('danger', 'آلکالوز متابولیک + اسیدوز تنفسی اضافه', 'Metabolic alkalosis + Respiratory acidosis',
-          'PaCO\u2082 ' + nf(pco2e, 1) + '  >  expected ' + nf(lo, 1) + '\u2013' + nf(hi, 1),
-          'PaCO₂ بالاتر از جبران مورد انتظار ← اسیدوز تنفسی هم‌زمان (مثلاً COPD + دیورتیک حلقه یا استفراغ، هیپوونتیلاسیون + NG suction).' + noteVbg);
-      } else if (pco2e < lo) {
+        summary.push(S.pco2Name + ' ' + nf(pco2, 1) + ' > ' + nf(hi, 1) + ' → above met-alkalosis expected range (additional respiratory acidosis)');
+        add(3, 'danger', 'اسیدوز تنفسی اضافه', 'Possible additional respiratory acidosis',
+          S.pco2Name + ' ' + nf(pco2, 1) + '  >  expected ' + nf(lo, 1) + '–' + nf(hi, 1),
+          'PaCO₂ بالاتر از محدودهٔ مورد انتظار جبران آلکالوز متابولیک است ← اسیدوز تنفسی هم‌زمان (مثلاً COPD + دیورتیک حلقه یا استفراغ؛ هیپوونتیلاسیون + NG suction) یا خستگی تهویه مطرح می‌شود.' + vbgApprox);
+      } else if (pco2 < lo) {
         respAlk = true;
-        summary.push('PaCO\u2082 ' + nf(pco2e, 1) + ' < ' + nf(lo, 1) + '  \u2192  additional respiratory alkalosis');
-        add('danger', 'آلکالوز متابولیک + آلکالوز تنفسی', 'Metabolic alkalosis + Respiratory alkalosis',
-          'PaCO\u2082 ' + nf(pco2e, 1) + '  <  expected ' + nf(lo, 1) + '\u2013' + nf(hi, 1),
-          'PaCO₂ پایین‌تر از جبران مورد انتظار ← آلکالوز تنفسی هم‌زمان.' + noteVbg);
-      } else {
-        summary.push('PaCO\u2082 ' + nf(pco2e, 1) + ' \u2208 ' + nf(lo, 1) + '\u2013' + nf(hi, 1) + '  \u2713  appropriate');
-        add('warn', 'آلکالوز متابولیک با جبران تنفسی متناسب', 'Metabolic alkalosis \u2014 appropriate compensation',
-          'PaCO\u2082 ' + nf(pco2e, 1) + ' \u2208 ' + nf(lo, 1) + '\u2013' + nf(hi, 1) + '  \u2713  (cap 55)',
-          'جبران هیپوونتیلاسیون متناسب است؛ PaCO₂ معمولاً از 55 بالاتر نمی‌رود.' + noteVbg);
+        summary.push(S.pco2Name + ' ' + nf(pco2, 1) + ' < ' + nf(lo, 1) + ' → below met-alkalosis expected range (additional respiratory alkalosis)');
+        add(3, 'warn', 'آلکالوز تنفسی اضافه', 'Possible additional respiratory alkalosis',
+          S.pco2Name + ' ' + nf(pco2, 1) + '  <  expected ' + nf(lo, 1) + '–' + nf(hi, 1),
+          'PaCO₂ پایین‌تر از محدودهٔ مورد انتظار جبران آلکالوز متابولیک است ← آلکالوز تنفسی هم‌زمان مطرح می‌شود.' + vbgApprox);
       }
     }
 
     function runRespAcid() {
       respAcid = true;
-      var delta = pco2e - basePco2;
+      if (!primary) primary = 'respAcid';
+      var delta = pco2 - 40;
       var acuteH = 24 + 0.10 * delta, chH = 24 + 0.35 * delta;
       var acutePH = 7.40 - 0.008 * delta, chPH = 7.40 - 0.003 * delta;
-      summary.push('Resp acidosis: \u0394PCO\u2082 ' + nf(delta, 1) + '  \u2192  acute HCO\u2083\u207B ' + nf(acuteH, 1) + ' \u00B7 chronic ' + nf(chH, 1));
-      summary.push('  predicted pH: acute ' + acutePH.toFixed(2) + ' \u00B7 chronic ' + chPH.toFixed(2) + '   (actual ' + pH.toFixed(2) + ')');
-      if (isVbg) {
-        if (hco3 > chH + 2.5) {
-          metAlk = true;
-          add('danger', 'اسیدوز تنفسی + آلکالوز متابولیک (VBG)', 'Respiratory acidosis + Metabolic alkalosis',
-            'HCO\u2083\u207B ' + nf(hco3, 1) + '  >  chronic expected ' + nf(chH, 1) + ' + 2.5',
-            'HCO₃⁻ بالاتر از سقف جبران مزمن ← آلکالوز متابولیک اضافه یا HCO₃⁻ پایهٔ بالا. تفسیر VBG تقریبی است — ABG لازم است.');
-        } else if (hco3 < acuteH - 2.5) {
-          metAcid = true;
-          add('danger', 'اسیدوز تنفسی + اسیدوز متابولیک (VBG)', 'Respiratory acidosis + Metabolic acidosis',
-            'HCO\u2083\u207B ' + nf(hco3, 1) + '  <  acute expected ' + nf(acuteH, 1) + ' \u2212 2.5',
-            'HCO₃⁻ پایین‌تر از جبران حاد مورد انتظار ← اسیدوز متابولیک اضافه. تفسیر VBG تقریبی است — ABG لازم است.');
-        } else {
-          respAcidPattern = null;
-          add('danger', 'اسیدوز تنفسی (VBG)', 'Respiratory acidosis (VBG)',
-            'PvCO\u2082 ' + nf(pco2, 1) + '  \u00B7  est. PaCO\u2082 ' + nz(pco2 - 5) + '\u2013' + nz(pco2 - 3) + '  \u00B7  HCO\u2083\u207B ' + nf(hco3, 1) + ' fits compensation range ' + nf(Math.min(chH, acuteH), 1) + '\u2013' + nf(Math.max(acuteH, chH), 1),
-            'الگوی اسیدوز تنفسی؛ در VBG تفکیک حاد/مزمن قطعی نیست (اختلاف شریانی–وریدی تقریبی است) — برای تصمیم بالینی ABG بگیر.');
-        }
-        return;
-      }
+      summary.push('Resp acidosis: ΔPCO₂ ' + nf(delta, 1) + '  →  acute HCO₃⁻ ' + nf(acuteH, 1) + ' · chronic ' + nf(chH, 1));
+      summary.push('  predicted pH: acute ' + acutePH.toFixed(2) + ' · chronic ' + chPH.toFixed(2) + '   (actual ' + pH.toFixed(2) + ')');
+      var ltr = 'ΔPCO₂ = ' + nf(pco2, 1) + ' − 40 = ' + nf(delta, 1) + ' mmHg\n' +
+        'acute:   HCO₃⁻ = 24 + 0.10 × ' + nf(delta, 1) + ' = ' + nf(acuteH, 1) + '   ·  pH = 7.40 − 0.008 × ' + nf(delta, 1) + ' = ' + acutePH.toFixed(2) + '\n' +
+        'chronic: HCO₃⁻ = 24 + 0.35 × ' + nf(delta, 1) + ' = ' + nf(chH, 1) + '   ·  pH = 7.40 − 0.003 × ' + nf(delta, 1) + ' = ' + chPH.toFixed(2) + '\n' +
+        'actual:  HCO₃⁻ ' + nf(hco3, 1) + '  ·  pH ' + pH.toFixed(2);
+      add(2, 'info', 'جبران متابولیک مورد انتظار (حاد / مزمن)', 'Respiratory acidosis — expected metabolic compensation', ltr,
+        'در اسیدوز تنفسی جبران دو مرحله دارد: حاد (HCO₃⁻ حدود 1 به ازای هر 10 mmHg و افت pH حدود 0.08 به ازای هر 10 mmHg) و مزمن کلیوی (3–5 روز؛ HCO₃⁻ حدود 3.5 به ازای هر 10 mmHg و افت pH حدود 0.03 به ازای هر 10 mmHg). مقادیر پیش‌بینی‌شدهٔ حاد و مزمن با HCO₃⁻ و pH واقعی مقایسه شدند.' + vbgApprox);
+      var pattern = null;
       if (hco3 > chH + 2.5) {
         metAlk = true;
-        respAcidPattern = 'chronic';
-        add('danger', 'اسیدوز تنفسی + آلکالوز متابولیک', 'Respiratory acidosis + Metabolic alkalosis',
-          'HCO\u2083\u207B ' + nf(hco3, 1) + '  >  chronic expected ' + nf(chH, 1) + ' + 2.5',
-          'HCO₃⁻ بالاتر از سقف جبران مزمن ← آلکالوز متابولیک هم‌زمان (یا HCO₃⁻ پایهٔ بالا). pH نزدیک نرمال می‌تواند فریب‌دهنده باشد.');
+        summary.push('HCO₃⁻ ' + nf(hco3, 1) + ' > chronic expected ' + nf(chH, 1) + ' + 2.5 → additional metabolic alkalosis');
+        add(3, 'danger', 'آلکالوز متابولیک اضافه', 'Possible additional metabolic alkalosis',
+          'HCO₃⁻ ' + nf(hco3, 1) + '  >  chronic expected ' + nf(chH, 1) + ' + 2.5 = ' + nf(chH + 2.5, 1),
+          'HCO₃⁻ بالاتر از سقف جبران مزمن اسیدوز تنفسی است ← آلکالوز متابولیک هم‌زمان (یا HCO₃⁻ پایهٔ بالا) مطرح است؛ pH نزدیک نرمال می‌تواند فریب‌دهنده باشد.' + vbgApprox);
+        if (pH <= acutePH + 0.03) pattern = 'acute'; else if (pH >= chPH - 0.03) pattern = 'chronic'; else pattern = null;
       } else if (hco3 < acuteH - 2.5) {
         metAcid = true;
-        add('danger', 'اسیدوز تنفسی + اسیدوز متابولیک', 'Respiratory acidosis + Metabolic acidosis',
-          'HCO\u2083\u207B ' + nf(hco3, 1) + '  <  acute expected ' + nf(acuteH, 1) + ' \u2212 2.5',
-          'HCO₃⁻ پایین‌تر از جبران حاد مورد انتظار ← اسیدوز متابولیک هم‌زمان (ایست قلبی، شوک سپتیک + نارسایی تنفسی، COPD + لاکتات بالا، تهویهٔ ناکافی).');
-      } else {
-        var acuteOK = hco3 <= acuteH + 2.5 && pH <= acutePH + 0.025;
-        var chronicOK = hco3 >= chH - 2.5 && pH >= chPH - 0.025;
-        if (acuteOK) {
-          respAcidPattern = 'acute';
-          add('danger', 'اسیدوز تنفسی حاد', 'Acute respiratory acidosis',
-            'HCO\u2083\u207B ' + nf(hco3, 1) + ' \u2248 acute ' + nf(acuteH, 1) + '  \u00B7  pH ' + pH.toFixed(2) + ' \u2248 ' + acutePH.toFixed(2),
-            'جبران متابولیک هنوز کامل نشده (کامل‌شدن جبران حاد 12–24 ساعت طول می‌کشد). HCO₃⁻ حاد معمولاً تا 30.');
-        } else if (chronicOK) {
-          respAcidPattern = 'chronic';
-          add('warn', 'اسیدوز تنفسی مزمن', 'Chronic respiratory acidosis',
-            'HCO\u2083\u207B ' + nf(hco3, 1) + ' \u2248 chronic ' + nf(chH, 1) + '  \u00B7  pH ' + pH.toFixed(2) + ' \u2248 ' + chPH.toFixed(2),
-            'جبران کلیوی کامل (3–5 روز)؛ HCO₃⁻ معمولاً تا 38–45.');
-        } else {
-          respAcidPattern = 'acute-on-chronic';
-          add('danger', 'اسیدوز تنفسی حاد روی مزمن', 'Acute-on-chronic respiratory acidosis',
-            'HCO\u2083\u207B ' + nf(hco3, 1) + ' between acute ' + nf(acuteH, 1) + ' and chronic ' + nf(chH, 1) + '  \u00B7  pH between ' + acutePH.toFixed(2) + ' and ' + chPH.toFixed(2),
-            'تشدید حاد روی نارسایی مزمن تنفسی (الگوی COPD): HCO₃⁻ و pH بین پیش‌بینی حاد و مزمن قرار دارند.');
-        }
+        summary.push('HCO₃⁻ ' + nf(hco3, 1) + ' < acute expected ' + nf(acuteH, 1) + ' − 2.5 → additional metabolic acidosis');
+        add(3, 'danger', 'اسیدوز متابولیک اضافه', 'Possible additional metabolic acidosis',
+          'HCO₃⁻ ' + nf(hco3, 1) + '  <  acute expected ' + nf(acuteH, 1) + ' − 2.5 = ' + nf(acuteH - 2.5, 1),
+          'HCO₃⁻ کمتر از حداقل جبران حاد مورد انتظار است ← اسیدوز متابولیک هم‌زمان (ایست قلبی، شوک سپتیک + نارسایی تنفسی، COPD + لاکتات بالا، تهویهٔ ناکافی) مطرح است.' + vbgApprox);
+        if (pH <= acutePH + 0.03) pattern = 'acute'; else if (pH >= chPH - 0.03) pattern = 'chronic'; else pattern = null;
+      } else if (!isVbg) {
+        var acuteFit = Math.abs(hco3 - acuteH) <= 2.5 && pH <= acutePH + 0.04;
+        var chronicFit = Math.abs(hco3 - chH) <= 2.5 && pH >= chPH - 0.04;
+        if (acuteFit && chronicFit) pattern = pH < (acutePH + chPH) / 2 ? 'acute' : 'chronic';
+        else if (acuteFit) pattern = 'acute';
+        else if (chronicFit) pattern = 'chronic';
+        else if (hco3 >= acuteH - 2.5 && hco3 <= chH + 2.5) pattern = 'acute-on-chronic';
+        else pattern = pH < (acutePH + chPH) / 2 ? 'acute' : 'chronic';
       }
+      respAcidPattern = pattern;
     }
 
     function runRespAlk() {
       respAlk = true;
-      var delta = basePco2 - pco2e;
+      if (!primary) primary = 'respAlk';
+      var delta = 40 - pco2;
       var acuteH = 24 - 0.20 * delta, chH = 24 - 0.45 * delta;
       var acutePH = 7.40 + 0.008 * delta, chPH = 7.40 + 0.003 * delta;
-      summary.push('Resp alkalosis: \u0394PCO\u2082 ' + nf(delta, 1) + '  \u2192  acute HCO\u2083\u207B ' + nf(acuteH, 1) + ' \u00B7 chronic ' + nf(chH, 1));
-      summary.push('  predicted pH: acute ' + acutePH.toFixed(2) + ' \u00B7 chronic ' + chPH.toFixed(2) + '   (actual ' + pH.toFixed(2) + ')');
-      if (isVbg) {
-        if (hco3 < chH - 2.5) {
-          metAcid = true;
-          add('danger', 'آلکالوز تنفسی + اسیدوز متابولیک (VBG)', 'Respiratory alkalosis + Metabolic acidosis',
-            'HCO\u2083\u207B ' + nf(hco3, 1) + '  <  chronic expected ' + nf(chH, 1) + ' \u2212 2.5',
-            'HCO₃⁻ کمتر از جبران مورد انتظار ← اسیدوز متابولیک هم‌زمان. تفسیر VBG تقریبی است — ABG لازم است.');
-        } else if (hco3 > acuteH + 2.5) {
-          metAlk = true;
-          add('danger', 'آلکالوز تنفسی + آلکالوز متابولیک (VBG)', 'Respiratory alkalosis + Metabolic alkalosis',
-            'HCO\u2083\u207B ' + nf(hco3, 1) + '  >  acute expected ' + nf(acuteH, 1) + ' + 2.5',
-            'HCO₃⁻ بیشتر از جبران مورد انتظار ← آلکالوز متابولیک هم‌زمان. تفسیر VBG تقریبی است — ABG لازم است.');
-        } else {
-          add('warn', 'آلکالوز تنفسی (VBG)', 'Respiratory alkalosis (VBG)',
-            'PvCO\u2082 ' + nf(pco2, 1) + '  \u00B7  est. PaCO\u2082 ' + nz(pco2 - 5) + '\u2013' + nz(pco2 - 3) + '  \u00B7  HCO\u2083\u207B ' + nf(hco3, 1) + ' fits compensation ' + nf(chH, 1) + '\u2013' + nf(acuteH, 1),
-            'الگوی آلکالوز تنفسی؛ در VBG تفکیک حاد/مزمن قطعی نیست. در آسم شدیدِ خسته، «نزدیک‌شدن PCO₂ به نرمال» هشدار خستگی است نه بهبود — ABG لازم است.');
-        }
-        return;
-      }
-      var mid = (acutePH + chPH) / 2;
-      var pat = pH >= mid ? 'acute' : 'chronic';
-      var pred = pat === 'acute' ? acuteH : chH;
-      respAlkPattern = pat;
-      if (hco3 < pred - 2.5) {
+      summary.push('Resp alkalosis: ΔPCO₂ ' + nf(delta, 1) + '  →  acute HCO₃⁻ ' + nf(acuteH, 1) + ' · chronic ' + nf(chH, 1));
+      summary.push('  predicted pH: acute ' + acutePH.toFixed(2) + ' · chronic ' + chPH.toFixed(2) + '   (actual ' + pH.toFixed(2) + ')');
+      var ltr = 'ΔPCO₂ = 40 − ' + nf(pco2, 1) + ' = ' + nf(delta, 1) + ' mmHg\n' +
+        'acute:   HCO₃⁻ = 24 − 0.20 × ' + nf(delta, 1) + ' = ' + nf(acuteH, 1) + '   ·  pH = 7.40 + 0.008 × ' + nf(delta, 1) + ' = ' + acutePH.toFixed(2) + '\n' +
+        'chronic: HCO₃⁻ = 24 − 0.45 × ' + nf(delta, 1) + ' = ' + nf(chH, 1) + '   ·  pH = 7.40 + 0.003 × ' + nf(delta, 1) + ' = ' + chPH.toFixed(2) + '\n' +
+        'actual:  HCO₃⁻ ' + nf(hco3, 1) + '  ·  pH ' + pH.toFixed(2);
+      add(2, 'info', 'جبران متابولیک مورد انتظار (حاد / مزمن)', 'Respiratory alkalosis — expected metabolic compensation', ltr,
+        'در آلکالوز تنفسی جبران حاد حدود 2 و جبران مزمن کلیوی (2–3 روز) حدود 4.5 به ازای هر 10 mmHg کاهش PCO₂ است؛ مقادیر پیش‌بینی‌شده با HCO₃⁻ و pH واقعی مقایسه شدند.' + vbgApprox);
+      var pattern = null;
+      if (hco3 < chH - 2.5) {
         metAcid = true;
-        add('danger', 'آلکالوز تنفسی + اسیدوز متابولیک', 'Respiratory alkalosis + Metabolic acidosis',
-          'HCO\u2083\u207B ' + nf(hco3, 1) + '  <  ' + pat + ' expected ' + nf(pred, 1) + ' \u2212 2.5',
-          'HCO₃⁻ کمتر از جبران مورد انتظار ← اسیدوز متابولیک هم‌زمان (سپسیس زودرس، سالیسیلات، نارسایی کبد، بارداری، هیپوکسی).');
-      } else if (hco3 > pred + 2.5) {
+        summary.push('HCO₃⁻ ' + nf(hco3, 1) + ' < chronic expected ' + nf(chH, 1) + ' − 2.5 → additional metabolic acidosis');
+        add(3, 'danger', 'اسیدوز متابولیک اضافه', 'Possible additional metabolic acidosis',
+          'HCO₃⁻ ' + nf(hco3, 1) + '  <  chronic expected ' + nf(chH, 1) + ' − 2.5 = ' + nf(chH - 2.5, 1),
+          'HCO₃⁻ کمتر از حداقل جبران مورد انتظار است ← اسیدوز متابولیک هم‌زمان (سپسیس زودرس، سالیسیلات، نارسایی کبد، بارداری، هیپوکسی) مطرح است.' + vbgApprox);
+        if (!isVbg) pattern = Math.abs(pH - acutePH) <= Math.abs(pH - chPH) ? 'acute' : 'chronic';
+      } else if (hco3 > acuteH + 2.5) {
         metAlk = true;
-        add('danger', 'آلکالوز تنفسی + آلکالوز متابولیک', 'Respiratory alkalosis + Metabolic alkalosis',
-          'HCO\u2083\u207B ' + nf(hco3, 1) + '  >  ' + pat + ' expected ' + nf(pred, 1) + ' + 2.5',
-          'HCO₃⁻ بیشتر از جبران مورد انتظار ← آلکالوز متابولیک هم‌زمان.');
+        summary.push('HCO₃⁻ ' + nf(hco3, 1) + ' > acute expected ' + nf(acuteH, 1) + ' + 2.5 → additional metabolic alkalosis');
+        add(3, 'danger', 'آلکالوز متابولیک اضافه', 'Possible additional metabolic alkalosis',
+          'HCO₃⁻ ' + nf(hco3, 1) + '  >  acute expected ' + nf(acuteH, 1) + ' + 2.5 = ' + nf(acuteH + 2.5, 1),
+          'HCO₃⁻ بیشتر از حداکثر جبران مورد انتظار است ← آلکالوز متابولیک هم‌زمان مطرح است.' + vbgApprox);
+        if (!isVbg) pattern = Math.abs(pH - acutePH) <= Math.abs(pH - chPH) ? 'acute' : 'chronic';
+      } else if (!isVbg) {
+        var pat = Math.abs(pH - acutePH) <= Math.abs(pH - chPH) ? 'acute' : 'chronic';
+        var predH = pat === 'acute' ? acuteH : chH;
+        if (hco3 < predH - 2.5) {
+          metAcid = true;
+          summary.push('HCO₃⁻ ' + nf(hco3, 1) + ' < ' + pat + ' expected ' + nf(predH, 1) + ' − 2.5 → additional metabolic acidosis');
+          add(3, 'danger', 'اسیدوز متابولیک اضافه', 'Possible additional metabolic acidosis',
+            'HCO₃⁻ ' + nf(hco3, 1) + '  <  ' + pat + ' expected ' + nf(predH, 1) + ' − 2.5 = ' + nf(predH - 2.5, 1),
+            'HCO₃⁻ کمتر از جبران مورد انتظار (الگوی ' + (pat === 'acute' ? 'حاد' : 'مزمن') + ') است ← اسیدوز متابولیک هم‌زمان (سپسیس زودرس، سالیسیلات، نارسایی کبد، بارداری، هیپوکسی) مطرح است.');
+        } else if (hco3 > predH + 2.5) {
+          metAlk = true;
+          summary.push('HCO₃⁻ ' + nf(hco3, 1) + ' > ' + pat + ' expected ' + nf(predH, 1) + ' + 2.5 → additional metabolic alkalosis');
+          add(3, 'danger', 'آلکالوز متابولیک اضافه', 'Possible additional metabolic alkalosis',
+            'HCO₃⁻ ' + nf(hco3, 1) + '  >  ' + pat + ' expected ' + nf(predH, 1) + ' + 2.5 = ' + nf(predH + 2.5, 1),
+            'HCO₃⁻ بیشتر از جبران مورد انتظار است ← آلکالوز متابولیک هم‌زمان مطرح است.');
+        }
+        pattern = pat;
+      }
+      respAlkPattern = pattern;
+    }
+
+    function lowPHLogic() {
+      var wMid = 1.5 * hco3 + 8, wLo = wMid - 2, wHi = wMid + 2;
+      var dA = Math.max(0, 40 - pco2);
+      var rkChH = 24 - 0.45 * dA;
+      var metFit = pco2 >= wLo && pco2 <= wHi;
+      var rkFit = Math.abs(hco3 - rkChH) <= 2.5;
+      if (metFit || agHighFlag || !rkFit) {
+        runMetAcid();
+        if (rkFit && !agHighFlag) {
+          addExtra('info', 'الگوی جایگزین: آلکالوز تنفسی مزمن', 'Alternative: chronic respiratory alkalosis',
+            'HCO₃⁻ ' + nf(hco3, 1) + '  vs  chronic resp alkalosis expected ' + nf(rkChH, 1),
+            'pH نرمال با PCO₂ و HCO₃⁻ پایین هم با اسیدوز متابولیک جبران‌شده و هم با آلکالوز تنفسی مزمن جبران‌شده سازگار است؛ تفکیک با بالین (بارداری، بیماری کبدی، ارتفاعات) و روند است.');
+        }
       } else {
-        add('warn', pat === 'acute' ? 'آلکالوز تنفسی حاد' : 'آلکالوز تنفسی مزمن',
-          pat === 'acute' ? 'Acute respiratory alkalosis' : 'Chronic respiratory alkalosis',
-          'HCO\u2083\u207B ' + nf(hco3, 1) + ' \u2248 ' + pat + ' expected ' + nf(pred, 1) + '  \u00B7  pH ' + pH.toFixed(2),
-          pat === 'acute' ? 'جبران حاد: HCO₃⁻ معمولاً از 18 کمتر نیست.' : 'جبران مزمن (کلیوی): HCO₃⁻ معمولاً از 12–15 کمتر نیست.');
+        runRespAlk();
+        addExtra('info', 'تشخیص افتراقی: اسیدوز متابولیک جبران‌شده', 'Alternative: compensated metabolic acidosis',
+          "Winter's expected PaCO₂ " + nf(wLo, 1) + '–' + nf(wHi, 1) + '  ·  entered ' + nf(pco2, 1),
+          'با pH نرمال و HCO₃⁻ پایین، آلکالوز تنفسی مزمن جبران‌شده با داده‌ها سازگارتر است، ولی اسیدوز متابولیک جبران‌شده با تنفس بیش از انتظار نیز ممکن است؛ بالین و AG را بسنج.');
       }
     }
 
-    var unbalanced = false;
-    function addUnbalanced() {
-      unbalanced = true;
-      add('warn', 'الگوی اسید–باز نامعمول', 'Unusual / inconsistent pattern',
-        'pH ' + nf(pH, 2) + ' with ' + pco2Name + ' ' + nf(pco2, 1) + ' and HCO\u2083\u207B ' + nf(hco3, 1),
-        'ترکیب pH و PCO₂ و HCO₃⁻ با هیچ الگوی ساده‌ای نمی‌خواند؛ اختلال مختلط، خطای نمونه یا نوع نمونه را بررسی کن.');
+    function highPHLogic() {
+      var dP = pco2 - 40;
+      var chH2 = 24 + 0.35 * dP, chPH2 = 7.40 - 0.003 * dP;
+      var malMid = 40 + 0.7 * (hco3 - 24), malLo = malMid - tol, malHi = malMid + tol;
+      var respFit = Math.abs(hco3 - chH2) <= 2.5 && pH >= chPH2 - 0.04;
+      var malFit = pco2 >= malLo && pco2 <= malHi;
+      if (respFit && malFit) {
+        if (Math.abs(hco3 - chH2) / 2.5 <= Math.abs(pco2 - malMid) / tol) {
+          runRespAcid();
+          addExtra('info', 'الگوی جایگزین: آلکالوز متابولیک جبران‌شده', 'Alternative: compensated metabolic alkalosis',
+            'Expected PaCO₂ ' + nf(malLo, 1) + '–' + nf(malHi, 1) + '  ·  entered ' + nf(pco2, 1),
+            'pH نرمال با PCO₂ و HCO₃⁻ بالا هم با اسیدوز تنفسی مزمن جبران‌شده و هم با آلکالوز متابولیک با جبران هیپوونتیلاسیون سازگار است؛ بدون بالین و روند نمی‌توان قطعی تفکیک کرد.');
+        } else {
+          runMetAlk();
+          addExtra('info', 'الگوی جایگزین: اسیدوز تنفسی مزمن جبران‌شده', 'Alternative: compensated chronic respiratory acidosis',
+            'Chronic resp acidosis expected HCO₃⁻ ' + nf(chH2, 1) + '  ·  entered ' + nf(hco3, 1),
+            'pH نرمال با PCO₂ و HCO₃⁻ بالا هم با آلکالوز متابولیک جبران‌شده و هم با اسیدوز تنفسی مزمن جبران‌شده سازگار است؛ با بالین (COPD؟) و روند تفکیک کن.');
+        }
+      } else if (respFit) runRespAcid();
+      else if (malFit) runMetAlk();
+      else if (hco3 > chH2 + 2.5) runRespAcid();
+      else if (pco2 > malHi) runMetAlk();
+      else runRespAcid();
     }
 
     if (phCode === 'acidemia') {
-      if (lowH) runMetAcid();
-      else if (highP) runRespAcid();
-      else addUnbalanced();
+      if (hco3 < 22) runMetAcid();
+      else if (pco2 > pco2r[1]) runRespAcid();
+      else unbalanced = true;
     } else if (phCode === 'alkalemia') {
-      if (lowP) runRespAlk();
-      else if (highH) runMetAlk();
-      else addUnbalanced();
-    } else { /* normal pH */
-      if (lowH) runMetAcid();
-      else if (highH) { if (highP) runRespAcid(); else runMetAlk(); }
-      else if (highP) runRespAcid();
-      else if (lowP) runRespAlk();
-      else { /* normal */ }
+      if (pco2 < pco2r[0]) runRespAlk();
+      else if (hco3 > 26) runMetAlk();
+      else unbalanced = true;
+    } else {
+      var lowH = hco3 < 22, highH = hco3 > 26, lowP = pco2 < pco2r[0], highP = pco2 > pco2r[1];
+      if (lowH) lowPHLogic();
+      else if (highH) highPHLogic();
+      else if (highP) highPHLogic();
+      else if (lowP) lowPHLogic();
+      else if (lowH || highH || lowP || highP) unbalanced = true;
+      /* else: all within reference -> normal */
     }
 
-    /* ---------- Step 5: Anion gap & delta-delta ---------- */
-    if (na !== null && cl !== null) {
-      var ag = na - (cl + hco3);
-      var agCorr = alb !== null ? ag + 2.5 * (4 - alb) : ag;
-      summary.push('AG = ' + nf(na, 1) + ' \u2212 (' + nf(cl, 1) + ' + ' + nf(hco3, 1) + ') = ' + nf(ag, 1));
-      if (alb !== null) summary.push('AG_corr = ' + nf(ag, 1) + ' + 2.5\u00D7(4\u2212' + nf(alb, 1) + ') = ' + nf(agCorr, 1));
-      else summary.push('AG_corr: albumin not entered \u2192 not corrected');
+    /* ---------- Section 1: primary disorder finding ---------- */
+    var primaryObj = null;
+    if (unbalanced) {
+      primaryObj = {
+        sev: 'warn', titleFa: 'الگوی اسید–باز نامعمول', term: 'Unusual / inconsistent acid–base pattern',
+        ltr: 'pH ' + nf(pH, 2) + ' with ' + S.pco2Name + ' ' + nf(pco2, 1) + ' and HCO₃⁻ ' + nf(hco3, 1),
+        bodyFa: 'ترکیب pH، ' + S.pco2Name + ' و HCO₃⁻ با هیچ الگوی ساده یا جبران‌شده‌ای سازگار نیست؛ اختلال مختلط، خطای نمونه‌گیری یا نوع نمونه را بررسی کن.'
+      };
+    } else if (primary === 'metAcid') {
+      primaryObj = {
+        sev: phCode === 'acidemia' ? 'danger' : 'warn', titleFa: 'اختلال اولیه: اسیدوز متابولیک', term: 'Primary disorder: metabolic acidosis',
+        ltr: 'pH ' + nf(pH, 2) + '  ·  HCO₃⁻ ' + nf(hco3, 1) + ' (low)  ·  ' + S.pco2Name + ' ' + nf(pco2, 1),
+        bodyFa: (phCode === 'normal' ? 'pH در محدودهٔ طبیعی است، ولی ' : 'pH پایین/اسیدمی همراه با ') +
+          'HCO₃⁻ پایین (' + nf(hco3, 1) + ' mmol/L) ← اختلال اولیه متابولیک از نوع اسیدوز است؛ ' + S.pco2Name + ' پاسخ جبرانی (یا اختلال تنفسی هم‌زمان) دارد که در بخش‌های بعدی بررسی شد.'
+      };
+    } else if (primary === 'metAlk') {
+      primaryObj = {
+        sev: phCode === 'alkalemia' ? 'warn' : 'warn', titleFa: 'اختلال اولیه: آلکالوز متابولیک', term: 'Primary disorder: metabolic alkalosis',
+        ltr: 'pH ' + nf(pH, 2) + '  ·  HCO₃⁻ ' + nf(hco3, 1) + ' (high)  ·  ' + S.pco2Name + ' ' + nf(pco2, 1),
+        bodyFa: (phCode === 'normal' ? 'pH در محدودهٔ طبیعی است، ولی ' : 'pH بالا/آلکالمی همراه با ') +
+          'HCO₃⁻ بالا (' + nf(hco3, 1) + ' mmol/L) ← اختلال اولیه متابولیک از نوع آلکالوز است؛ ' + S.pco2Name + ' پاسخ جبرانی هیپوونتیلاسیون (یا اختلال تنفسی هم‌زمان) است.'
+      };
+    } else if (primary === 'respAcid') {
+      var rTitle = 'اسیدوز تنفسی', rTerm = 'Primary disorder: respiratory acidosis', rWhy;
+      if (respAcidPattern === 'acute') {
+        rTitle = 'اسیدوز تنفسی حاد'; rTerm = 'Acute respiratory acidosis';
+        rWhy = 'pH پایین با ' + S.pco2Name + ' بالا (' + nf(pco2, 1) + ') ← اختلال اولیه تنفسی از نوع اسیدوز؛ HCO₃⁻ (' + nf(hco3, 1) + ') و pH به پیش‌بینی حاد نزدیک‌ترند تا مزمن (جبران کلیوی هنوز کامل نشده).';
+      } else if (respAcidPattern === 'chronic') {
+        rTitle = 'اسیدوز تنفسی مزمن'; rTerm = 'Chronic respiratory acidosis';
+        rWhy = 'pH پایین/نزدیک نرمال با ' + S.pco2Name + ' بالا (' + nf(pco2, 1) + ') ← اختلال اولیه تنفسی؛ HCO₃⁻ (' + nf(hco3, 1) + ') و pH با جبران مزمن کلیوی (3–5 روز) سازگارند.';
+      } else if (respAcidPattern === 'acute-on-chronic') {
+        rTitle = 'اسیدوز تنفسی حاد روی مزمن'; rTerm = 'Acute-on-chronic respiratory acidosis';
+        rWhy = 'pH (' + nf(pH, 2) + ') و HCO₃⁻ (' + nf(hco3, 1) + ') بین پیش‌بینی حاد و مزمن برای ' + S.pco2Name + ' ' + nf(pco2, 1) + ' قرار دارند ← تشدید حاد روی نارسایی مزمن تنفسی (مثل COPD) مطرح است.';
+      } else if (isVbg) {
+        rTitle = 'اسیدوز تنفسی (نمونهٔ وریدی)'; rTerm = 'Respiratory acidosis (VBG)';
+        rWhy = 'pH پایین با PvCO₂ بالا (' + nf(pco2, 1) + ') ← الگوی اسیدوز تنفسی؛ در VBG تفکیک حاد/مزمن قطعی نیست و مقایسه با فرمول‌های شریانی تقریبی است — ABG لازم است.';
+      } else {
+        rTitle = 'اسیدوز تنفسی (حاد/مزمن نامشخص)'; rTerm = 'Respiratory acidosis — acute vs chronic uncertain';
+        rWhy = 'pH پایین با ' + S.pco2Name + ' بالا (' + nf(pco2, 1) + ') ← اختلال اولیه تنفسی؛ هم‌زمانی اختلال متابولیک نیز مطرح است و تفکیک حاد/مزمن با داده‌های موجود قطعی نیست.';
+      }
+      primaryObj = { sev: 'danger', titleFa: rTitle, term: rTerm, ltr: 'pH ' + nf(pH, 2) + '  ·  ' + S.pco2Name + ' ' + nf(pco2, 1) + ' (high)  ·  HCO₃⁻ ' + nf(hco3, 1), bodyFa: rWhy };
+    } else if (primary === 'respAlk') {
+      var aTitle = 'آلکالوز تنفسی', aTerm = 'Primary disorder: respiratory alkalosis', aWhy;
+      if (respAlkPattern === 'acute') {
+        aTitle = 'آلکالوز تنفسی حاد'; aTerm = 'Acute respiratory alkalosis';
+        aWhy = 'pH بالا با ' + S.pco2Name + ' پایین (' + nf(pco2, 1) + ') ← اختلال اولیه تنفسی از نوع آلکالوز؛ HCO₃⁻ (' + nf(hco3, 1) + ') به جبران حاد نزدیک است.';
+      } else if (respAlkPattern === 'chronic') {
+        aTitle = 'آلکالوز تنفسی مزمن'; aTerm = 'Chronic respiratory alkalosis';
+        aWhy = 'pH بالا/نزدیک نرمال با ' + S.pco2Name + ' پایین (' + nf(pco2, 1) + ') ← اختلال اولیه تنفسی؛ HCO₃⁻ (' + nf(hco3, 1) + ') با جبران مزمن کلیوی (2–3 روز) سازگار است.';
+      } else if (isVbg) {
+        aTitle = 'آلکالوز تنفسی (نمونهٔ وریدی)'; aTerm = 'Respiratory alkalosis (VBG)';
+        aWhy = 'pH بالا با PvCO₂ پایین (' + nf(pco2, 1) + ') ← الگوی آلکالوز تنفسی؛ در VBG تفکیک حاد/مزمن قطعی نیست و مقایسه تقریبی است — ABG لازم است.';
+      } else {
+        aTitle = 'آلکالوز تنفسی (حاد/مزمن نامشخص)'; aTerm = 'Respiratory alkalosis — acute vs chronic uncertain';
+        aWhy = 'pH بالا با ' + S.pco2Name + ' پایین (' + nf(pco2, 1) + ') ← اختلال اولیه تنفسی؛ هم‌زمانی اختلال متابولیک نیز مطرح است و تفکیک حاد/مزمن قطعی نیست.';
+      }
+      primaryObj = { sev: 'warn', titleFa: aTitle, term: aTerm, ltr: 'pH ' + nf(pH, 2) + '  ·  ' + S.pco2Name + ' ' + nf(pco2, 1) + ' (low)  ·  HCO₃⁻ ' + nf(hco3, 1), bodyFa: aWhy };
+    } else {
+      primaryObj = {
+        sev: 'ok', titleFa: 'تعادل اسید–باز طبیعی', term: 'Normal acid–base balance',
+        ltr: 'pH ' + nf(pH, 2) + '  ·  ' + S.pco2Name + ' ' + nf(pco2, 1) + '  ·  HCO₃⁻ ' + nf(hco3, 1),
+        bodyFa: 'pH، ' + S.pco2Name + ' و HCO₃⁻ همگی در محدودهٔ مرجع ' + (isVbg ? 'تقریبی وریدی' : 'شریانی') + ' هستند؛ اختلال اسید–باز فعلی دیده نمی‌شود. اگر تفسیر با بالین نمی‌خواند، به نمونه‌گیری و نوع نمونه شک کن' + (isVbg ? ' و برای ارزیابی دقیق‌تر ABG بگیر.' : '.')
+      };
+    }
 
+    /* ---------- Section 4: Anion gap & delta-delta ---------- */
+    function drInfo(r) {
+      if (r < 0.4) return { titleFa: 'غلبهٔ اسیدوز متابولیک با آنیون گپ نرمال', term: 'Delta ratio < 0.4 → predominantly normal-AG acidosis', why: 'نسبت کمتر از 0.4 با غلبهٔ اسیدوز متابولیک Normal-AG (مثل اسهال، RTA) سازگار است.' };
+      if (r < 1.0) return { titleFa: 'مختلط: HAGMA + NAGMA', term: 'Delta ratio 0.4–1.0 → high-AG + normal-AG acidosis', why: 'نسبت بین 0.4 و 1.0 با اسیدوز High-AG به‌همراه اسیدوز Normal-AG (یا افزایش AG کمتر از انتظار) سازگار است.' };
+      if (r <= 2.0) return { titleFa: 'اسیدوز متابولیک با آنیون گپ بالا (خالص)', term: 'Delta ratio 1.0–2.0 → pure high-AG acidosis', why: 'نسبت بین 1.0 و 2.0 معمولاً با اسیدوز High-AG خالص (لاکتیک، کتواسیدوز، نارسایی کلیه) سازگار است.' };
+      return { titleFa: 'HAGMA + آلکالوز متابولیک', term: 'Delta ratio > 2.0 → high-AG acidosis + metabolic alkalosis', why: 'نسبت بالاتر از 2 با آلکالوز متابولیک هم‌زمان (مثل DKA + استفراغ، سپسیس + دیورتیک) سازگار است؛ در اسیدوز تنفسی مزمن با HCO₃⁻ پایهٔ بالا می‌تواند بالای کاذب باشد.' };
+    }
+
+    if (ag !== null) {
+      summary.push('AG = ' + nf(na, 1) + ' − (' + nf(cl, 1) + ' + ' + nf(hco3, 1) + ') = ' + nf(ag, 1) + '   (refAG ' + nf(refAG, 0) + ')');
+      if (hasAlb) summary.push('AG_corr = ' + nf(ag, 1) + ' + 2.5×(4−' + nf(alb, 1) + ' g/dL) = ' + nf(agCorr, 2));
+      else summary.push('AG_corr: albumin not entered → uncorrected AG = ' + nf(ag, 1));
+      var albNote = hasAlb
+        ? (alb < 3.5 ? ' آلبومین پایین AG را پنهان می‌کند؛ تصحیح آلبومین اعمال شد.' : '')
+        : ' بدون آلبومین، AG تصحیح نشده است؛ اگر آلبومین پایین باشد HAGMA ممکن است پنهان بماند.';
       if (metAcid) {
-        if (agCorr > 12) {
+        if (agCorr > refAG) {
           metAcidKind = 'high';
-          var dAG = agCorr - 12, dH = 24 - hco3;
-          deltaRatio = dH > 0 ? dAG / dH : null;
-          deltaGap = dAG - dH;
-          if (deltaRatio !== null) {
-            summary.push('\u0394AG = ' + nf(agCorr, 1) + ' \u2212 12 = ' + nf(dAG, 1) + '  \u00B7  \u0394HCO\u2083\u207B = 24 \u2212 ' + nf(hco3, 1) + ' = ' + nf(dH, 1));
-            summary.push('Delta ratio = ' + nf(dAG, 1) + ' / ' + nf(dH, 1) + ' = ' + nf(deltaRatio, 2) + '  \u00B7  Delta gap = ' + nf(deltaGap, 1));
-          }
-          agFinding = {
-            sev: 'danger', titleFa: 'اسیدوز متابولیک با آنیون گپ بالا', term: 'High-AG Metabolic Acidosis',
-            ltr: 'AG_corr ' + nf(agCorr, 1) + '  >  12  (ref 8\u201312)' + (alb !== null ? '  \u00B7  Alb ' + nf(alb, 1) + ' corrected' : '  \u00B7  albumin not entered'),
-            bodyFa: 'آنیون گپ تصحیح‌شده بالاتر از 12 ← اسیدوز متابولیک High-AG (فهرست‌های GOLDMARK و MUDPILES: کتواسیدوز، لاکتات، نارسایی کلیه، سموم و...).' +
-              (alb !== null && alb < 3.5 ? ' آلبومین پایین AG را پنهان می‌کند؛ تصحیح آلبومین اعمال شد.' : '') +
-              (alb === null ? ' بدون آلبومین، AG تصحیح نشده — اگر آلبومین پایین است high-AG ممکن است پنهان بماند.' : '')
-          };
-          if (dH > 0 && deltaRatio !== null) {
-            var drFa, drEn, drBody;
-            if (deltaRatio < 0.4) { drFa = 'غلبهٔ اسیدوز متابولیک با آنیون گپ نرمال'; drEn = 'Delta ratio < 0.4 \u2192 normal-AG (hyperchloremic) acidosis'; drBody = 'اسیدوز متابولیک hyperchloremic (اسهال، RTA) — جزء High-AG ناچیز است.'; }
-            else if (deltaRatio < 1.0) { drFa = 'مختلط: آنیون گپ بالا و آنیون گپ نرمال'; drEn = 'Delta ratio 0.4\u20131.0 \u2192 high-AG + normal-AG acidosis'; drBody = 'اسیدوز High-AG همراه با اسیدوز Normal-AG (مثلاً DKA + اسهال، اسیدوز لاکتیک + سالین زیاد، RTA + شوک).'; }
-            else if (deltaRatio <= 2.0) { drFa = 'اسیدوز متابولیک با آنیون گپ بالا خالص'; drEn = 'Delta ratio 1.0\u20132.0 \u2192 pure high-AG acidosis'; drBody = 'جزء High-AG خالص (اسیدوز لاکتیک، DKA، نارسایی کلیه و...).'; }
-            else { drFa = 'آنیون گپ بالا همراه با آلکالوز متابولیک'; drEn = 'Delta ratio > 2.0 \u2192 high-AG acidosis + metabolic alkalosis'; drBody = 'نسبت دلتا بالاتر از 2 ← آلکالوز متابولیک هم‌زمان (مثلاً DKA + استفراغ/NG suction، سپسیس + دیورتیک، نارسایی کلیه + استفراغ).'; }
-            add('info', 'نسبت دلتا — ' + drFa, drEn,
-              '\u0394AG ' + nf(dAG, 1) + ' / \u0394HCO\u2083\u207B ' + nf(dH, 1) + ' = ' + nf(deltaRatio, 2) + '  \u00B7  Delta gap ' + nf(deltaGap, 1),
-              drBody + (dH > 0 && deltaGap > 6 ? ' Delta gap بالاتر از آستانهٔ مثبت 6 نیز آلکالوز متابولیک همراه را مطرح می‌کند.' : '') +
-              (dH > 0 && deltaGap < -6 ? ' Delta gap پایین‌تر از آستانهٔ منفی 6 نیز اسیدوز با آنیون گپ نرمال همراه را مطرح می‌کند.' : ''));
+          var dAG = agCorr - refAG, dH = 24 - hco3;
+          var agLtr = 'AG = ' + nf(na, 0) + ' − (' + nf(cl, 0) + ' + ' + nf(hco3, 0) + ') = ' + nf(ag, 1) + '\n' +
+            'AG_corr = ' + nf(ag, 1) + (hasAlb ? ' + 2.5 × (4 − ' + nf(alb, 1) + ' g/dL) = ' + nf(agCorr, 2) : '  (albumin not entered → uncorrected)') + '\n' +
+            'AG_corr ' + nf(agCorr, 1) + ' > refAG ' + nf(refAG, 0);
+          add(4, 'danger', 'اسیدوز متابولیک با آنیون گپ بالا (HAGMA)', 'High-anion-gap metabolic acidosis (HAGMA)', agLtr,
+            'AG تصحیح‌شده بالاتر از AG مرجع (' + nf(refAG, 0) + ') است ← اسیدوز متابولیک High-AG. علل را با بالین و GOLDMARK/MUDPILES بسنج (کتواسیدوز، لاکتات، نارسایی کلیه، سموم و...)؛ الگوی اسید–باز تشخیص علتی نیست.' + albNote);
+          if (dH > 0) {
+            deltaRatio = dAG / dH;
+            deltaGap = dAG - dH;
+            summary.push('ΔAG = ' + nf(agCorr, 2) + ' − ' + nf(refAG, 0) + ' = ' + nf(dAG, 2) + '  ·  ΔHCO₃⁻ = 24 − ' + nf(hco3, 1) + ' = ' + nf(dH, 1));
+            summary.push('Delta ratio = ' + nf(dAG, 2) + ' / ' + nf(dH, 1) + ' = ' + nf(deltaRatio, 2) + '  ·  Delta gap = ' + nf(deltaGap, 2));
+            var dr = drInfo(deltaRatio);
+            add(4, 'info', 'Delta ratio — ' + dr.titleFa, dr.term,
+              'Delta ratio = (AG_corr − refAG) / (24 − HCO₃⁻) = (' + nf(agCorr, 2) + ' − ' + nf(refAG, 0) + ') / (24 − ' + nf(hco3, 1) + ') = ' + nf(dAG, 2) + ' / ' + nf(dH, 1) + ' = ' + nf(deltaRatio, 2) +
+              '\nDelta gap = ΔAG − ΔHCO₃⁻ = ' + nf(dAG, 2) + ' − ' + nf(dH, 1) + ' = ' + nf(deltaGap, 2) + (hasAlb ? '' : '\n(uncorrected AG — albumin not entered)'),
+              dr.why + ' Delta ratio یک ابزار تخمینی است، نه اثبات قطعی اختلال مختلط.' +
+              (deltaGap > 6 ? ' Delta gap بالاتر از +6 نیز آلکالوز متابولیک هم‌زمان را مطرح می‌کند.' : '') +
+              (deltaGap < -6 ? ' Delta gap پایین‌تر از −6 نیز اسیدوز با AG نرمال هم‌زمان را مطرح می‌کند.' : ''));
             if (deltaRatio > 2.0 || deltaGap > 6) {
               metAlk = true;
-              add('warn', 'آلکالوز متابولیک همراه', 'Concomitant metabolic alkalosis',
-                'Delta ratio ' + nf(deltaRatio, 2) + (deltaGap > 6 ? '  \u00B7  Delta gap ' + nf(deltaGap, 1) + ' (> +6)' : ''),
-                'علاوه بر اسیدوز High-AG، یک آلکالوز متابولیک هم‌زمان وجود دارد؛ در اسیدوز تنفسی مزمن (HCO₃⁻ پایهٔ بالا) نسبت بالای کاذب ممکن است.');
+              add(3, 'warn', 'آلکالوز متابولیک اضافه (از Delta ratio / Delta gap)', 'Possible additional metabolic alkalosis',
+                'Delta ratio ' + nf(deltaRatio, 2) + (deltaGap > 6 ? '  ·  Delta gap ' + nf(deltaGap, 1) + ' (> +6)' : ''),
+                'Delta ratio > 2 (یا Delta gap > +6) با آلکالوز متابولیک هم‌زمان سازگار است؛ تخمینی است و باید با بالین تأیید شود؛ در اسیدوز تنفسی مزمن با HCO₃⁻ پایهٔ بالا می‌تواند بالای کاذب باشد.');
             }
             if (deltaGap < -6 && deltaRatio >= 0.4) {
-              add('warn', 'اسیدوز با آنیون گپ نرمال همراه', 'Concomitant normal-AG acidosis',
-                'Delta gap ' + nf(deltaGap, 1) + '  (< \u22126)', 'Delta gap پایین‌تر از آستانهٔ منفی 6 ← اسیدوز متابولیک hyperchloremic هم‌زمان.');
+              add(3, 'warn', 'اسیدوز با آنیون گپ نرمال همراه', 'Possible concomitant normal-AG acidosis',
+                'Delta gap ' + nf(deltaGap, 1) + '  (< −6)',
+                'Delta gap کمتر از −6 اسیدوز متابولیک hyperchloremic هم‌زمان را مطرح می‌کند (تخمینی).');
             }
-          } else if (dH <= 0) {
-            add('info', 'Delta ratio قابل محاسبه نیست', 'Delta ratio not applicable', 'HCO\u2083\u207B ' + nf(hco3, 1) + ' \u2265 24', 'اگر HCO₃⁻ نرمال یا بالا باشد Delta ratio کاربرد ندارد.');
+          } else {
+            summary.push('Delta ratio not calculated: HCO₃⁻ ' + nf(hco3, 1) + ' ≥ 24 → ΔHCO₃⁻ ≤ 0');
+            add(4, 'info', 'Delta ratio محاسبه نشد — HCO₃⁻ غیرپایین', 'Delta ratio not applicable (HCO₃⁻ ≥ 24)',
+              '24 − HCO₃⁻ = ' + nf(dH, 1) + ' ≤ 0  →  delta ratio not computed',
+              'Delta ratio فقط وقتی معنی‌دار است که HCO₃⁻ پایین (< 24) باشد؛ با HCO₃⁻ برابر یا بالای 24 مخرج صفر یا منفی می‌شود و عدد گمراه‌کننده است، بنابراین محاسبه نشد.');
           }
-          if (agFinding) findings.push(agFinding);
         } else {
           metAcidKind = 'normal';
-          agFinding = {
-            sev: 'danger', titleFa: 'اسیدوز متابولیک با آنیون گپ نرمال', term: 'Normal-AG (hyperchloremic) Metabolic Acidosis',
-            ltr: 'AG_corr ' + nf(agCorr, 1) + '  \u2264  12  (ref 8\u201312)' + (alb !== null ? '  \u00B7  Alb ' + nf(alb, 1) + ' corrected' : ''),
-            bodyFa: 'اسیدوز متابولیک hyperchloremic: از دست رفتن گوارشی HCO₃⁻ (اسهال، ostomy، ileal conduit)، RTA (نوع 1، 2، 4)، استازولامید/توپیرامات، نرمال سالین زیاد (dilutional)، آدرنال ناکافی، اسپیرونولاکتون، نارسایی زودرس کلیه، NH₄Cl/آرژنین HCl.'
-          };
-          findings.push(agFinding);
+          var agLowN = agCorr < refAG - 4;
+          add(4, 'danger', 'اسیدوز متابولیک با آنیون گپ نرمال (NAGMA)', 'Normal-anion-gap (hyperchloremic) metabolic acidosis',
+            'AG = ' + nf(ag, 1) + (hasAlb ? '  ·  AG_corr = ' + nf(agCorr, 2) + '  (Alb ' + nf(alb, 1) + ' g/dL corrected)' : '  (albumin not entered → uncorrected)') + '\nAG_corr ' + nf(agCorr, 1) + ' ≤ refAG ' + nf(refAG, 0),
+            'AG تصحیح‌شده بالاتر از AG مرجع نیست ← اسیدوز متابولیک hyperchloremic: از دست رفتن گوارشی HCO₃⁻ (اسهال، ostomy، ileal conduit)، RTA (انواع 1، 2، 4)، استازولامید/توپیرامات، نرمال سالین زیاد (dilutional)، آدرنال ناکافی، اسپیرونولاکتون، نارسایی زودرس کلیه، NH₄Cl/آرژنین HCl.' + albNote +
+            (agLowN ? ' AG پایین‌تر از محدودهٔ معمول است؛ آلبومین پایین یا خطای آزمایش/واحد را بررسی کن — HAGMA پنهان‌شده ممکن است.' : ''));
+          add(4, 'info', 'Delta ratio محاسبه نشد — AG بالا نیست', 'Delta ratio not applicable (AG not elevated)',
+            'AG_corr ' + nf(agCorr, 1) + ' ≤ refAG ' + nf(refAG, 0),
+            'Delta ratio فقط همراه با AG تصحیح‌شدهٔ بالا محاسبه می‌شود؛ در اسیدوز Normal-AG کاربردی ندارد.');
         }
       } else {
-        // no metabolic acidosis
-        if (agCorr > 12) {
-          add('info', 'آنیون گپ (بدون اسیدوز متابولیک)', 'Anion gap \u2014 interpret only with metabolic acidosis',
-            'AG ' + nf(ag, 1) + '  \u00B7  AG_corr ' + nf(agCorr, 1) + '  (ref 8\u201312)',
-            'HCO₃⁻ پایین نیست، پس اسیدوز متابولیک High-AG مطرح نیست و Delta ratio کاربرد ندارد؛ AG کمی بالاتر از 12 در این زمینه نرمال تلقی می‌شود.');
+        if (agCorr > refAG) {
+          add(4, 'info', 'آنیون گپ بالا بدون اسیدوز متابولیک', 'Elevated anion gap without metabolic acidosis',
+            'AG ' + nf(ag, 1) + '  ·  AG_corr ' + nf(agCorr, 1) + '  >  refAG ' + nf(refAG, 0),
+            'HCO₃⁻ پایین نیست، پس اسیدوز متابولیک High-AG فعلی مطرح نیست و Delta ratio کاربرد ندارد (و با HCO₃⁻ برابر/بالای 24 محاسبهٔ آن گمراه‌کننده است). AG بالا در این زمینه می‌تواند با آلکالوز متابولیک پوشیده‌شده، خطای اندازه‌گیری یا وضعیت بالینی دیگر همراه باشد؛ با تکرار آزمایش و بالین بسنج.' + albNote);
+        } else if (agCorr < refAG - 4) {
+          add(4, 'warn', 'آنیون گپ پایین‌تر از محدودهٔ معمول', 'Low anion gap',
+            'AG ' + nf(ag, 1) + '  ·  AG_corr ' + nf(agCorr, 1) + '  <  refAG ' + nf(refAG, 0) + ' − 4',
+            'AG پایین‌تر از محدودهٔ معمول است؛ آلبومین پایین (هایپوآلبومینمی)، پاراپروتئینمی یا خطای اندازه‌گیری/واحد را بررسی کن. Delta ratio فقط در اسیدوز متابولیک با AG بالا کاربرد دارد.' + albNote);
         } else {
-          add('ok', 'آنیون گپ نرمال', 'Anion gap 8\u201312',
-            'AG ' + nf(ag, 1) + '  \u00B7  AG_corr ' + nf(agCorr, 1) + '  \u2713',
-            'محدودهٔ طبیعی آنیون گپ (بدون K⁺).');
+          add(4, 'ok', 'آنیون گپ در محدودهٔ مرجع', 'Anion gap within reference',
+            'AG ' + nf(ag, 1) + '  ·  AG_corr ' + nf(agCorr, 1) + '  ≤  refAG ' + nf(refAG, 0),
+            'AG (و در صورت ورود آلبومین، AG تصحیح‌شده) در محدودهٔ مرجع است؛ Delta ratio فقط در اسیدوز متابولیک با AG بالا کاربرد دارد.' + albNote);
         }
       }
     } else if (metAcid) {
-      add('info', 'اسیدوز متابولیک — آنیون گپ محاسبه نشد', 'Metabolic acidosis \u2014 enter Na\u207A & Cl\u207B',
-        'Na\u207A / Cl\u207B not entered \u2192 AG & Delta ratio unavailable',
-        'برای تفکیک High-AG از Normal-AG و محاسبهٔ Delta ratio، Na⁺ و Cl⁻ را وارد کن (و آلبومین برای تصحیح).');
+      add(4, 'info', 'اسیدوز متابولیک — آنیون گپ محاسبه نشد', 'Metabolic acidosis — enter Na⁺ & Cl⁻',
+        'Na⁺ / Cl⁻ not entered → AG, AG_corr & Delta ratio unavailable',
+        'برای تفکیک HAGMA از NAGMA و محاسبهٔ Delta ratio، Na⁺ و Cl⁻ (و برای تصحیح، آلبومین بر حسب g/dL) را وارد کن.');
+    } else {
+      add(4, 'info', 'آنیون گپ محاسبه نشد', 'Anion gap not calculated', 'Na⁺ / Cl⁻ not entered',
+        'برای محاسبهٔ AG = Na⁺ − (Cl⁻ + HCO₃⁻) و در صورت لزوم Delta ratio، Na⁺ و Cl⁻ را وارد کن.');
     }
 
-    /* ---------- Lactate ---------- */
-    if (lac !== null) {
-      if (lac < 2) {
-        summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  \u2713  (< 2)');
-        add('ok', 'لاکتات نرمال', 'Lactate < 2 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  < 2  \u2713',
-          'نرمال؛ لاکتات را با روند و بالین تفسیر کن، نه یک عدد منفرد.');
-      } else if (lac < 4) {
-        summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  \u2191  (2\u20134)');
-        add('warn', 'لاکتات بالا — خطر', 'Lactate 2\u20134 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  (2\u20134)',
-          'خطر بالا: ارزیابی مجدد و اصلاح پرفیوژن؛ در سپسیس در 2–4 ساعت دوباره بسنج. کاهش 10–20٪ یا بیشتر در 2 ساعت اول مطلوب است.');
+    /* ---------- Section 3 default ---------- */
+    if (sections[2].items.length === 0) {
+      if (unbalanced) {
+        add(3, 'warn', 'اختلال مختلط اضافه — بررسی بیشتر لازم است', 'Possible additional mixed disorder — review needed', '', 'به‌دلیل نامعمول بودن الگو، نمی‌توان با اطمینان اختلال مختلط اضافه را رد کرد؛ نمونه، نوع نمونه و بالین را بررسی کن.');
       } else {
-        summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  \u2191\u2191  (\u2265 4)');
-        add('danger', 'لاکتات شدید بالا', 'Lactate \u2265 4 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  \u2265 4',
-          'شدید — با هیپوتنشن = شوک؛ احیای تهاجمی. افزایش پیش‌رونده یا عدم پاک‌سازی در 2–4 ساعت پرچم خطر است. Type A (ایسکمی/هیپوپرفیوژن) را از Type B (دارو/بیماری زمینه‌ای) جدا کن.');
+        add(3, 'ok', 'شواهدی از اختلال مختلط اضافه دیده نشد', 'No additional mixed disorder identified', '', 'پس از بررسی جبران مورد انتظار (و در صورت وجود اسیدوز متابولیک، AG و Delta ratio)، یافته‌ای به نفع اختلال مختلط اضافه دیده نشد؛ این نتیجه تشخیص قطعی نیست و باید با بالین تطبیق داده شود.');
       }
     }
+    /* ---------- Section 2 default ---------- */
+    if (sections[1].items.length === 0) {
+      add(2, 'info', 'جبران مورد انتظار — فرمولی اعمال نشد', 'No compensation formula applied', '',
+        unbalanced ? 'به‌دلیل نامعمول بودن الگوی اسید–باز، فرمول جبران قابل اعمال نبود؛ نمونه و نوع نمونه را بررسی کن.' : 'pH، ' + S.pco2Name + ' و HCO₃⁻ در محدودهٔ مرجع هستند و اختلال اولیه‌ای برای محاسبهٔ جبران وجود ندارد.');
+    }
 
-    /* ---------- Oxygenation ---------- */
+    /* ---------- Section 5: Lactate ---------- */
+    if (lac !== null) {
+      var acidBaseNow = (hco3 < 22) || (phCode === 'acidemia');
+      var lacAcidosis = lac >= 2 && acidBaseNow;
+      if (lac < 2) {
+        summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  ✓  (< 2)');
+        add(5, 'ok', 'لاکتات در محدودهٔ طبیعی', 'Lactate < 2 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  < 2',
+          'لاکتات در محدودهٔ طبیعی است؛ یک عدد منفرد کافی نیست — روند و بالین (پرفیوژن، فشار خون، CRT، وضعیت هوشیاری، خروجی ادرار) را با هم ببین.');
+      } else if (lac < 4) {
+        summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  ↑  (2–4)');
+        add(5, 'warn', 'هایپرلاکتاتمی (2–4 mmol/L)', 'Hyperlactatemia 2–4 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  (2–4)',
+          'لاکتات بالاتر از طبیعی است ← هایپرلاکتاتمی. ' + (lacAcidosis ? 'همراه با اسیدمی/بی‌کربنات پایین، با اسیدوز لاکتیک سازگار است؛ ' : 'بدون اسیدمی یا بی‌کربنات پایین، «اسیدوز لاکتیک» نیست؛ ') +
+          'علل Type A (کاهش عرضه یا افزایش مصرف اکسیژن) و Type B (بیماری زمینه‌ای، دارو/توکسین، اختلال متابولیک) را با بالین و پرفیوژن بسنج؛ اندازه‌گیری سریال بخشی از بازبینی بالینی است. لاکتات به‌تنهایی شوک را تشخیص نمی‌دهد.');
+      } else {
+        summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  ↑↑  (≥ 4)');
+        add(5, 'danger', 'هایپرلاکتاتمی شدید (≥ 4 mmol/L)', 'Marked hyperlactatemia ≥ 4 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  ≥ 4',
+          'لاکتات ≥ 4 mmol/L هایپرلاکتاتمی شدید است و ارزیابی بالینی فوری می‌خواهد. لاکتات به‌تنهایی تشخیص شوک را ثابت نمی‌کند؛ باید همراه با فشار خون، پرفیوژن محیطی (CRT، mottling، انتهاهای سرد)، وضعیت هوشیاری، خروجی ادرار و بستر بالینی تفسیر شود. ' +
+          (lacAcidosis ? 'با اسیدمی/بی‌کربنات پایین، اسیدوز لاکتیک مطرح است. ' : 'اسیدوز لاکتیک زمانی مطرح است که لاکتات بالا با اسیدمی یا بی‌کربنات پایین همراه باشد؛ در این ورودی چنین اسیدمی دیده نمی‌شود. ') +
+          'Type A (ایسکمی/هیپوپرفیوژن، هیپوکسمی شدید، ایست قلبی، تشنج، فعالیت شدید) و Type B (نارسایی کبد/کلیه، بدخیمی، کمبود تیامین، متفورمین، سیانید، پروپوفول، سالیسیلات، الکل و...) را بررسی کن؛ اندازه‌گیری سریال برای پیگیری است و هدف پاک‌سازی ثابت جهانی برای همه بیماران وجود ندارد.');
+      }
+      if (lac >= 2) {
+        add(5, 'info', 'هایپرلاکتاتمی در برابر اسیدوز لاکتیک', 'Hyperlactatemia vs lactic acidosis',
+          'Lactate ' + nf(lac, 1) + ' mmol/L  ·  HCO₃⁻ ' + nf(hco3, 1) + '  ·  pH ' + nf(pH, 2),
+          'هایپرلاکتاتمی یعنی لاکتات بالا؛ اسیدوز لاکتیک یعنی لاکتات بالا همراه با اسیدمی یا بی‌کربنات پایین (اغلب با AG بالا). ' +
+          (lacAcidosis ? 'در این ورودی اسیدمی/بی‌کربنات پایین همراه است. ' : 'در این ورودی اسیدمی یا بی‌کربنات پایین دیده نمی‌شود، پس فعلاً هایپرلاکتاتمی بدون اسیدوز لاکتیک است. ') +
+          'در هر دو حالت، علت و پرفیوژن را بالینی بسنج.');
+      }
+    } else {
+      add(5, 'info', 'لاکتات وارد نشده', 'Lactate not entered', 'Lactate field empty',
+        'برای تفسیر این بخش، لاکتات را بر حسب mmol/L وارد کن؛ لاکتات را همراه با پرفیوژن و بالین تفسیر کن، نه به‌تنهایی.');
+    }
+
+    /* ---------- Section 6: Oxygenation ---------- */
     if (!isVbg) {
+      if (pao2 === null && spo2 === null) {
+        add(6, 'info', 'اکسیژناسیون وارد نشده', 'No oxygenation data entered', 'PaO₂ / SpO₂ not entered',
+          'برای ارزیابی oxygenation شریانی، PaO₂ (و در صورت وجود SpO₂) را وارد کن؛ محدودهٔ مطلوب PaO₂ حدود 80–100 mmHg در هوای اتاق است و تفسیر باید با FiO₂ و وضعیت بالینی انجام شود.');
+      }
       if (pao2 !== null) {
-        summary.push('PaO\u2082 ' + nz(pao2) + ' mmHg  ' + (pao2 < 80 ? '\u2193' : pao2 <= 100 ? '\u2713' : '\u2191') + '  (80\u2013100)');
+        summary.push('PaO₂ ' + nz(pao2) + ' mmHg  ' + (pao2 < 80 ? '↓' : pao2 <= 100 ? '✓' : '↑') + '  (80–100)');
         if (pao2 < 60) {
-          add('danger', 'هیپوکسمی', 'Hypoxemia \u2014 PaO\u2082 < 60 mmHg', 'PaO\u2082 ' + nz(pao2) + ' mmHg  < 60',
-            'هیپوکسمی معنادار؛ شدت را با PaO₂/SpO₂ بسنج (نه PvO₂).');
+          add(6, 'danger', 'هیپوکسمی', 'Hypoxemia — PaO₂ < 60 mmHg', 'PaO₂ ' + nz(pao2) + ' mmHg  < 60',
+            'PaO₂ زیر 60 mmHg هیپوکسمی معنادار است؛ شدت را با SpO₂/PaO₂، FiO₂ و وضعیت بیمار بسنج (نه PvO₂).');
         } else if (pao2 < 80) {
-          add('warn', 'هیپوکسمی خفیف', 'Mild hypoxemia \u2014 PaO\u2082 60\u201380 mmHg', 'PaO\u2082 ' + nz(pao2) + ' mmHg  (60\u201380)',
-            'زیر محدودهٔ طبیعی شریانی (80–100)؛ با SpO₂ و وضعیت بیمار تطبیق بده.');
+          add(6, 'warn', 'هیپوکسمی خفیف', 'Mild hypoxemia — PaO₂ 60–80 mmHg', 'PaO₂ ' + nz(pao2) + ' mmHg  (60–80)',
+            'PaO₂ زیر محدودهٔ طبیعی شریانی (80–100) است؛ با SpO₂، FiO₂ و وضعیت بیمار تطبیق بده.');
         } else if (pao2 <= 100) {
-          add('ok', 'اکسیژناسیون طبیعی', 'PaO\u2082 80\u2013100 mmHg', 'PaO\u2082 ' + nz(pao2) + ' mmHg  \u2713', 'در محدودهٔ طبیعی شریانی.');
+          add(6, 'ok', 'اکسیژناسیون طبیعی', 'PaO₂ 80–100 mmHg', 'PaO₂ ' + nz(pao2) + ' mmHg  ✓', 'PaO₂ در محدودهٔ طبیعی شریانی است (در هوای اتاق).');
         } else if (pao2 > 150) {
-          add('warn', 'هیپراکسی (PaO₂ بالا)', 'Hyperoxia \u2014 avoid after ROSC', 'PaO\u2082 ' + nz(pao2) + ' mmHg  > 100',
-            'بالای محدودهٔ طبیعی؛ بعد از ROSC هدف SpO₂ 94–98٪ است — از hyperoxia پرهیز کن.');
+          add(6, 'warn', 'هیپراکسی (PaO₂ بالا)', 'Hyperoxia — avoid after ROSC', 'PaO₂ ' + nz(pao2) + ' mmHg  > 150',
+            'PaO₂ بالای محدودهٔ طبیعی است؛ بعد از ROSC هدف SpO₂ 94–98٪ است و از hyperoxia پرهیز می‌شود؛ به FiO₂ و وضعیت بیمار نگاه کن.');
         } else {
-          add('info', 'PaO₂ بالای محدودهٔ طبیعی', 'PaO\u2082 > 100 mmHg', 'PaO\u2082 ' + nz(pao2) + ' mmHg  > 100',
-            'برای تنظیم FiO₂/PEEP به بالین و نسبت PaO₂/FiO₂ نگاه کن.');
+          add(6, 'info', 'PaO₂ بالای محدودهٔ طبیعی', 'PaO₂ > 100 mmHg', 'PaO₂ ' + nz(pao2) + ' mmHg  > 100',
+            'PaO₂ بالاتر از محدودهٔ طبیعی است؛ برای تنظیم FiO₂/PEEP به بالین و نسبت PaO₂/FiO₂ (به‌همراه FiO₂ واردشده) نگاه کن.');
         }
       }
       if (spo2 !== null) {
-        summary.push('SpO\u2082 ' + nz(spo2) + '%  ' + (spo2 < 95 ? '\u2193' : '\u2713') + '  (95\u2013100)');
-        if (spo2 < 90) add('danger', 'SpO₂ پایین', 'SpO\u2082 < 90%', 'SpO\u2082 ' + nz(spo2) + '%  < 90', 'هیپوکسمی؛ با ABG و PaO₂ تأیید کن.');
-        else if (spo2 < 95) add('warn', 'SpO₂ مرزی', 'SpO\u2082 90\u201394%', 'SpO\u2082 ' + nz(spo2) + '%  (90\u201394)', 'پایین‌تر از محدودهٔ طبیعی (95–100٪)؛ به بیمار و روند نگاه کن.');
-        else add('ok', 'SpO₂ در محدوده', 'SpO\u2082 95\u2013100%', 'SpO\u2082 ' + nz(spo2) + '%  \u2713', 'اشباع خون شریانی در محدوده.');
+        summary.push('SpO₂ ' + nz(spo2) + '%  ' + (spo2 < 95 ? '↓' : '✓') + '  (95–100)');
+        if (spo2 < 90) add(6, 'danger', 'SpO₂ پایین', 'SpO₂ < 90%', 'SpO₂ ' + nz(spo2) + '%  < 90', 'SpO₂ زیر 90٪ با هیپوکسمی سازگار است؛ با ABG و PaO₂ تأیید کن و بالین را بسنج.');
+        else if (spo2 < 95) add(6, 'warn', 'SpO₂ مرزی', 'SpO₂ 90–94%', 'SpO₂ ' + nz(spo2) + '%  (90–94)', 'SpO₂ پایین‌تر از محدودهٔ طبیعی (95–100٪) است؛ به بیمار، FiO₂ و روند نگاه کن.');
+        else add(6, 'ok', 'SpO₂ در محدوده', 'SpO₂ 95–100%', 'SpO₂ ' + nz(spo2) + '%  ✓', 'SpO₂ (پالس‌اکسی‌متری) در محدوده است؛ ارزیابی کامل oxygenation همچنان به PaO₂/بالین وابسته است.');
       }
     } else {
-      /* ----- VBG-specific ----- */
-      if (spo2 !== null) {
-        summary.push('SpO\u2082 ' + nz(spo2) + '%  ' + (spo2 < 95 ? '\u2193' : '\u2713') + '  (95\u2013100)');
+      if (spo2 === null) {
+        add(6, 'info', 'SpO₂ وارد نشده — ارزیابی oxygenation شریانی با VBG ممکن نیست', 'SpO₂ not entered — VBG cannot assess arterial oxygenation', 'SpO₂ field empty',
+          'VBG نمای oxygenation شریانی نیست؛ SpO₂ (پالس‌اکسی‌متری) و در صورت نیاز ABG با PaO₂ را ببین.');
+      } else {
+        summary.push('SpO₂ ' + nz(spo2) + '%  ' + (spo2 < 95 ? '↓' : '✓') + '  (95–100)');
         if (spo2 < 90) {
-          add('danger', 'SpO₂ پایین — برای oxygenation باید ABG گرفت', 'SpO\u2082 < 90% with VBG \u2192 ABG needed', 'SpO\u2082 ' + nz(spo2) + '%  < 90',
-            'VBG برای oxygenation و ارزیابی hypoxemia کافی نیست؛ اول SpO₂ و در صورت نیاز ABG. PvO₂ را با PaO₂ مقایسه یا جایگزین نکن.');
+          add(6, 'danger', 'SpO₂ پایین — برای oxygenation باید ABG گرفت', 'SpO₂ < 90% with VBG → ABG needed', 'SpO₂ ' + nz(spo2) + '%  < 90',
+            'VBG برای oxygenation و ارزیابی hypoxemia کافی نیست؛ SpO₂ پایین باید با ABG و PaO₂ ارزیابی شود. PvO₂ را با PaO₂ مقایسه یا جایگزین نکن.');
         } else if (spo2 < 95) {
-          add('warn', 'SpO₂ پایین/مرزی — ABG لازم است', 'SpO\u2082 90\u201394% with VBG \u2192 get ABG', 'SpO\u2082 ' + nz(spo2) + '%  (90\u201394)',
-            'VBG هیچ نمای oxygenation نمی‌دهد؛ SpO₂ پایین باید با ABG و PaO₂ ارزیابی شود (مثلاً در آسم شدید).');
+          add(6, 'warn', 'SpO₂ پایین/مرزی — ABG لازم است', 'SpO₂ 90–94% with VBG → get ABG', 'SpO₂ ' + nz(spo2) + '%  (90–94)',
+            'VBG هیچ نمای oxygenation شریانی نمی‌دهد؛ SpO₂ پایین/مرزی باید با ABG و PaO₂ ارزیابی شود (مثلاً در آسم شدید).');
         } else {
-          add('ok', 'SpO₂ در محدوده — VBG جای oxygenation را نمی‌گیرد', 'SpO\u2082 \u2265 95%  \u00B7  PvO\u2082 \u2260 PaO\u2082', 'SpO\u2082 ' + nz(spo2) + '%  \u2713',
-            'SpO₂ خوب نگرانی oxygenation را رفع نمی‌کند؛ شدت hypoxemia فقط با SpO₂/ABG و PaO₂ سنجیده می‌شود، نه PvO₂.');
+          add(6, 'ok', 'SpO₂ در محدوده — VBG جای oxygenation را نمی‌گیرد', 'SpO₂ ≥ 95%  ·  PvO₂ ≠ PaO₂', 'SpO₂ ' + nz(spo2) + '%  ✓',
+            'SpO₂ خوب در محدوده است، ولی VBG شدت hypoxemia یا کفایت اکسیژناسیون را نشان نمی‌دهد؛ ارزیابی oxygenation شریانی فقط با SpO₂/ABG و PaO₂ انجام می‌شود، نه PvO₂.');
         }
       }
       if (pvo2 !== null) {
-        summary.push('PvO\u2082 ' + nz(pvo2) + ' mmHg  (venous ref 30\u201350; NOT for oxygenation)');
-        add('info', 'PvO₂ — برای oxygenation به کار نرود', 'PvO\u2082 is not PaO\u2082', 'PvO\u2082 ' + nz(pvo2) + ' mmHg  (ref 30\u201350)',
-          'PvO₂ معادل PaO₂ نیست؛ برای تعیین شدت hypoxemia یا تنظیم اکسیژن به کار نرود — از SpO₂ و در صورت نیاز ABG استفاده کن.');
+        summary.push(S.o2Name + ' ' + nz(pvo2) + ' mmHg  (venous ref approx. 30–50; NOT for oxygenation)');
+        add(6, 'info', S.o2Name + ' — برای oxygenation شریانی به کار نرود', 'PvO₂ is not PaO₂', S.o2Name + ' ' + nz(pvo2) + ' mmHg  (venous ref approx. 30–50)',
+          'PvO₂ oxygenation شریانی (PaO₂) را نشان نمی‌دهد؛ پایین یا بالا بودن آن نباید hypoxemia شریانی تشخیص داده شود — برای oxygenation از SpO₂ و در صورت نیاز ABG و PaO₂ استفاده کن. ' +
+          (sample === 'cvbg' ? 'در CVBG، ScvO₂ تقریبی از اشباع وریدی مرکزی و شاخصی از تعادل عرضه/مصرف اکسیژن است، نه oxygenation شریانی.' :
+           sample === 'mvbg' ? 'در MVBG، SvO₂ شاخص تعادل عرضه/مصرف اکسیژن سیستمیک است، نه oxygenation شریانی.' :
+           'PvO₂ محیطی تحت تأثیر استاز موضعی و پرفیوژن محیطی است.'));
       }
-      /* PvCO2 threshold for hypercarbia */
-      if (pco2 < 45) {
-        add('ok', 'PvCO₂ زیر ۴۵ — hypercarbia عملاً رد می‌شود', 'PvCO\u2082 < 45 mmHg \u00B7 NPV \u2248 99%',
-          'PvCO\u2082 ' + nf(pco2, 1) + ' mmHg  < 45  \u00B7  est. PaCO\u2082 ' + nz(pco2 - 5) + '\u2013' + nz(pco2 - 3),
-          'PvCO₂ کمتر از 45 با ارزش اخباری منفی حدود ۹۹٪ hypercarbia را رد می‌کند؛ اما در بیمار خسته یا آسم شدید، روند بالینی و SpO₂ ملاک است.');
-      } else if (pco2 <= 55) {
-        add('warn', 'PvCO₂ ۴۵ یا بیشتر — با ABG تأیید کن', 'PvCO\u2082 \u2265 45 mmHg \u2192 confirm with ABG',
-          'PvCO\u2082 ' + nf(pco2, 1) + ' mmHg  \u2265 45  \u00B7  est. PaCO\u2082 ' + nz(pco2 - 5) + '\u2013' + nz(pco2 - 3),
-          'PvCO₂ روی آستانه یا بالاتر از آن است: با ABG تأیید کن یا بر اساس تصویر بالینی درمان کن (COPD، کاهش هوشیاری، کاندید NIV یا انتوباسیون).');
-      } else {
-        add('danger', 'PvCO₂ بالای ۵۵ — hypercarbia محتمل', 'PvCO\u2082 > 55 mmHg \u00B7 hypercarbia ~88%',
-          'PvCO\u2082 ' + nf(pco2, 1) + ' mmHg  > 55  \u00B7  est. PaCO\u2082 ' + nz(pco2 - 5) + '\u2013' + nz(pco2 - 3),
-          'PvCO₂ بالای 55 در حدود ۸۸٪ موارد hypercarbia را تأیید می‌کند؛ ABG بگیر و برای تهویه اقدام کن.');
-      }
-      add('warn', 'هشدار VBG — اعتبار وابسته به وضعیت بالینی', 'VBG caveats \u00B7 shock, hypoperfusion, cardiac arrest',
-        'pH/HCO\u2083\u207B reliable \u00B7 PCO\u2082 threshold 45 \u00B7 PvO\u2082 \u2260 PaO\u2082 \u00B7 no fixed conversion to ABG',
-        'در شوک، هیپوتنشن، پرفیوژن ضعیف محیطی (CRT بیش از 3 ثانیه، mottling، انتها‌های سرد، وازوپرسور) و ایست قلبی: خون وریدی محیطی راکد و اسیدی است و VBG قابل اتکا نیست → ABG یا خون وریدی مرکزی. در سپسیس شدید فقط pH قابل قبول است. برای oxygenation، ارزیابی ventilatory failure (مثل آسم شدید) و اختلال مختلط پیچیده ABG لازم است. اختلاف VBG و ABG تقریبی است، نه یک تبدیل ثابت.');
+      add(6, 'info', 'VBG ارزیابی oxygenation شریانی نیست', 'VBG does not assess arterial oxygenation', S.code + '  ·  PvO₂ ≠ PaO₂',
+        'نمونهٔ وریدی برای تشخیص شدت hypoxemia یا تنظیم FiO₂/PEEP جای ABG را نمی‌گیرد؛ به SpO₂ و بالین تکیه کن و در صورت نیاز ABG بگیر.');
     }
 
-    /* ---------- Extra note: chloride in metabolic alkalosis ---------- */
-    if (metAlk && cl !== null && cl < 100) {
-      add('info', 'کلرید پایین همراه با آلکالوز متابولیک', 'Hypochloremia + Metabolic alkalosis',
-        'Cl\u207B ' + nf(cl, 0) + ' mmol/L',
-        'الگوی کلرید-پاسخ‌گو (استفراغ، NG suction، دیورتیک): اصلاح KCl و نرمال سالین — آلکالوز تا اصلاح Cl⁻ و K⁺ برنمی‌گردد.');
+    /* ---------- Section 7: Limitations & warnings ---------- */
+    var critical = [];
+    if (pH < 6.80 || pH > 7.70) critical.push('pH ' + nf(pH, 2));
+    if (pco2 > 80) critical.push(S.pco2Name + ' ' + nf(pco2, 1) + ' mmHg');
+    if (hco3 < 10) critical.push('HCO₃⁻ ' + nf(hco3, 1) + ' mmol/L');
+    if (!isVbg && pao2 !== null && pao2 < 50) critical.push('PaO₂ ' + nz(pao2) + ' mmHg');
+    if (lac !== null && lac >= 4) critical.push('Lactate ' + nf(lac, 1) + ' mmol/L');
+    if (critical.length) {
+      add(7, 'danger', 'یافتهٔ بحرانی — ارزیابی فوری بالینی', 'Critical values', critical.join('  ·  '),
+        'این مقادیر می‌توانند وضعیت تهدیدکنندهٔ حیات را نشان دهند؛ فوراً وضعیت بیمار را بالینی ارزیابی کن و تصمیم درمانی را بر بالین و پروتکل محلی بگذار، نه فقط این خروجی.');
+    }
+    if (isVbg) {
+      var subFa = sample === 'pvbg' ? 'محیطی (PVBG)' : sample === 'cvbg' ? 'مرکزی (CVBG)' : 'مختلط (MVBG)';
+      add(7, 'warn', 'محدودیت‌های نمونهٔ وریدی ' + subFa, 'VBG caveats · ' + S.code,
+        'No fixed PvCO₂ → PaCO₂ conversion  ·  PvO₂ ≠ PaO₂  ·  sample subtype matters',
+        'VBG در بسیاری از ارزیابی‌های اسید–باز مفید است، ولی توافقش با ABG تضمین‌شده نیست و در شوک، هیپوتنشن، پرفیوژن ضعیف محیطی (CRT بالای 3 ثانیه، mottling، انتهاهای سرد، وازوپرسور) و ایست قلبی کمتر می‌شود. ' +
+        (sample === 'pvbg' ? 'VBG محیطی با خون وریدی مرکزی و مختلط یکی نیست؛ ' : '') +
+        (sample === 'cvbg' ? 'CVBG با PVBG یکی نیست و به MVBG نزدیک‌تر است ولی جای آن را نمی‌گیرد؛ ScvO₂ هم oxygenation شریانی نیست. ' : '') +
+        (sample === 'mvbg' ? 'MVBG نمونهٔ کاتتر شریان ریوی است و با PVBG/CVBG یکی نیست. ' : '') +
+        'pH و HCO₃⁻ ممکن است هنوز اطلاعات مفیدی بدهند، ولی PvCO₂ را با PaCO₂ یکی فرض نکن و هیچ تبدیل ثابتی از VBG به ABG اعمال نشده است. ' +
+        'غربالگری hypercapnia با PvCO₂ فقط در بیماران منتخب مطرح است؛ حساسیت، ویژگی و NPV آن به جمعیت مطالعه و تعریف hypercapnia وابسته است و آستانهٔ ثابت جهانی نیست. در COPD exacerbation، نارسایی تنفسی، کاهش هوشیاری و تصمیم‌های NIV/انتوباسیون جای ABG را نمی‌گیرد؛ اگر اندازه‌گیری دقیق PaCO₂ یا PaO₂ درمان را عوض می‌کند، ABG بگیر.');
+    }
+    for (var hi = 0; hi < hints.length; hi++) {
+      add(7, 'warn', 'بررسی واحد/مقدار', 'Unit / value check', '', hints[hi]);
+    }
+    if (unbalanced) {
+      add(7, 'warn', 'الگوی نامعمول — بررسی نمونه و بالین', 'Unusual pattern — recheck sample and context', '',
+        'ترکیب pH، PCO₂ و HCO₃⁻ با الگوی ساده یا جبران‌شده سازگار نبود؛ خطای نمونه‌گیری (حباب هوا، تورنیکه، تأخیر)، نوع نمونه، واحد یا اختلال مختلط پیچیده را بررسی کن.');
+    }
+    if (isVbg && pao2 !== null) {
+      add(7, 'warn', 'PaO₂ در حالت وریدی وارد شده و نادیده گرفته شد', 'PaO₂ ignored in VBG mode', 'PaO₂ is not used for VBG',
+        'در حالت وریدی oxygenation شریانی از PvO₂ سنجیده نمی‌شود؛ برای ارزیابی PaO₂ نوع نمونه را شریانی کن یا ABG بگیر.');
+    }
+    if (!isVbg && pvo2 !== null) {
+      add(7, 'info', 'PvO₂ در حالت شریانی وارد شده و نادیده گرفته شد', 'PvO₂ ignored in ABG mode', '', 'PvO₂ شاخص oxygenation وریدی است و در تفسیر ABG به کار نمی‌رود.');
+    }
+    add(7, 'warn', 'نیازمند تأیید بالینی', 'Educational decision support only', 'Clinical confirmation required',
+      'این ابزار آموزشی و پشتیبان تصمیم است، نه جای ارزیابی بالینی، قضاوت پزشک/پرستار، پروتکل محلی یا تأیید آزمایشگاه. الگوی اسید–باز با تشخیص علتی (سپسیس، DKA، شوک، نارسایی کلیه) یکی نیست؛ هر یافته را با وضعیت بیمار، داروها، پرفیوژن و آزمایشگاه خودت تطبیق بده و در موارد مختلط/شدید یا ناسازگاری بالینی، بررسی بالینی کامل‌تری بگیر.');
+    if (sections[0].items.length === 0 && (metAcid && (metAlk || respAcid) || respAcid && respAlk || metAlk && respAlk)) {
+      add(7, 'warn', 'اختلال مختلط شناسایی شد', 'Mixed disorder identified — clinical confirmation required', '',
+        'بیش از یک اختلال اسید–باز دیده شد؛ الگوی محاسبه‌شده تخمینی است و باید با بالین، داروها، توکسین‌ها و الکترولیت‌ها تأیید شود.');
     }
 
     /* ---------- Hero ---------- */
@@ -1039,26 +1350,25 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
       if (respAcidPattern === 'acute') { rfa += ' حاد'; ren = 'Acute respiratory acidosis'; }
       else if (respAcidPattern === 'chronic') { rfa += ' مزمن'; ren = 'Chronic respiratory acidosis'; }
       else if (respAcidPattern === 'acute-on-chronic') { rfa += ' حاد روی مزمن'; ren = 'Acute-on-chronic respiratory acidosis'; }
+      else if (isVbg) { rfa += ' (VBG)'; ren = 'Respiratory acidosis (VBG)'; }
       partsFa.push(rfa); partsEn.push(ren);
     }
     if (respAlk) {
       var afa = 'آلکالوز تنفسی', aen = 'Respiratory alkalosis';
       if (respAlkPattern === 'acute') { afa += ' حاد'; aen = 'Acute respiratory alkalosis'; }
       else if (respAlkPattern === 'chronic') { afa += ' مزمن'; aen = 'Chronic respiratory alkalosis'; }
+      else if (isVbg) { afa += ' (VBG)'; aen = 'Respiratory alkalosis (VBG)'; }
       partsFa.push(afa); partsEn.push(aen);
     }
-
     var heroFa, heroEn, heroSev;
     if (partsFa.length === 0 && unbalanced) {
       heroFa = 'الگوی اسید–باز نامعمول';
-      heroEn = 'Unusual / inconsistent acid\u2013base pattern';
+      heroEn = 'Unusual / inconsistent acid–base pattern';
       heroSev = 'warn';
     } else if (partsFa.length === 0) {
       heroFa = 'تعادل اسید–باز طبیعی';
-      heroEn = 'Normal acid\u2013base balance';
+      heroEn = 'Normal acid–base balance';
       heroSev = 'ok';
-      add('ok', 'الگوی طبیعی', 'Normal acid\u2013base', 'pH & PCO\u2082 & HCO\u2083\u207B within reference range',
-        'همهٔ مقادیر در محدودهٔ مرجع هستند؛ اگر تفسیر با بالین نمی‌خواند، به نمونه‌گیری و نوع نمونه شک کن.');
     } else if (partsFa.length === 1) {
       heroFa = partsFa[0]; heroEn = partsEn[0];
       heroSev = phCode === 'acidemia' ? 'danger' : 'warn';
@@ -1070,26 +1380,32 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
       heroSev = 'danger';
     }
 
+    /* ---------- assemble section 1 ---------- */
+    var sec1 = [phFinding, primaryObj].concat(extraPrimary);
+    sections[0].items = sec1;
+
     return {
-      ok: true,
-      type: type,
-      phCode: phCode,
-      phWordFa: pHword,
-      phWordEn: pHterm,
+      ok: true, sample: sample, sampleCode: S.code, sampleFa: S.fa,
+      type: isVbg ? 'vbg' : 'abg', subtype: isVbg ? sample : null,
+      phCode: phCode, phWordFa: pHword, phWordEn: pHterm,
       hero: { fa: heroFa, en: heroEn, sev: heroSev },
       parts: partsFa,
-      findings: findings,
+      sections: sections,
+      findings: (function () { var out = []; sections.forEach(function (s) { out = out.concat(s.items); }); return out; })(),
       summary: summary,
-      ag: (na !== null && cl !== null) ? (na - (cl + hco3)) : null,
-      deltaRatio: deltaRatio,
-      deltaGap: deltaGap
+      pH: pH, pco2: pco2, hco3: hco3, pco2Name: S.pco2Name,
+      ag: ag, agCorr: agCorr, refAG: refAG, metAlkTol: tol,
+      deltaRatio: deltaRatio, deltaGap: deltaGap,
+      flags: { metAcid: metAcid, metAlk: metAlk, respAcid: respAcid, respAlk: respAlk, metAcidKind: metAcidKind, respAcidPattern: respAcidPattern, respAlkPattern: respAlkPattern, unbalanced: unbalanced },
+      hh: { expHco3: expHco3, predPH: predPH, dPH: dPH, hPlus: hPlus }
     };
   }
 
   root.ABG = {
     interpret: interpret,
     cases: CASES,
-    num: num
+    num: num,
+    samples: SAMPLE_INFO
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1103,9 +1419,12 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
   function qsa(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
 
   var FIELD_KEYS = ['pH', 'pco2', 'hco3', 'na', 'cl', 'alb', 'lactate', 'pao2', 'pvo2', 'spo2'];
+  var SET_KEYS = ['refag', 'metalktol'];
   var K_TYPE = 'abg.type';
+  var K_SUB = 'abg.vbgsub';
   var K_TAB = 'abg.tab';
   function kF(k) { return 'abg.f.' + k; }
+  function kS(k) { return 'abg.set.' + k; }
   function kC(id) { return 'abg.case.' + id; }
 
   function sGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
@@ -1184,18 +1503,39 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
     if (save !== false) ssSet(K_TAB, name);
   }
 
-  /* ---------- sample type ---------- */
+  /* ---------- sample type & VBG subtype ---------- */
   var currentType = 'abg';
+  var currentSub = 'pvbg';
   var PCO2_LABEL = { abg: 'PaCO\u2082', vbg: 'PvCO\u2082' };
+  var VBG_NOTE = {
+    pvbg: 'نمونهٔ وریدی محیطی (PVBG) — برای بسیاری از ارزیابی\u200cهای اسید\u2013باز مفید است، ولی در شوک، هیپوتنشن، پرفیوژن ضعیف یا ایست قلبی توافقش با ABG کم می\u200cشود. PvO\u2082 جای PaO\u2082 نیست و تبدیل ثابت PvCO\u2082 به PaCO\u2082 انجام نمی\u200cشود.',
+    cvbg: 'نمونهٔ وریدی مرکزی (CVBG) — با VBG محیطی یکی نیست؛ ScvO\u2082 تقریبی از SvO\u2082 مختلط است و oxygenation شریانی را نشان نمی\u200cدهد. PvCO\u2082 را با PaCO\u2082 یکی فرض نکن؛ برای ارزیابی دقیق oxygenation/ventilation از ABG استفاده کن.',
+    mvbg: 'نمونهٔ وریدی مختلط (MVBG، کاتتر شریان ریوی) — SvO\u2082 شاخص تعادل عرضه و مصرف اکسیژن است، نه oxygenation شریانی. MVBG با PVBG یا CVBG یکی نیست و تبدیل ثابت PvCO\u2082 به PaCO\u2082 انجام نمی\u200cشود.'
+  };
+  function setSubtype(sub, save) {
+    currentSub = (sub === 'cvbg' || sub === 'mvbg') ? sub : 'pvbg';
+    qsa('#sub-seg button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-sub') === currentSub ? 'true' : 'false');
+    });
+    var note = qs('#vbg-note');
+    if (note) { note.textContent = VBG_NOTE[currentSub]; isoNode(note); }
+    if (save) sSet(K_SUB, currentSub);
+  }
   function setType(type, save) {
     currentType = type === 'vbg' ? 'vbg' : 'abg';
-    qsa('.seg button').forEach(function (b) {
+    qsa('.seg[role="group"] > button[data-type]').forEach(function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-type') === currentType ? 'true' : 'false');
     });
     qs('#lbl-pco2').textContent = PCO2_LABEL[currentType];
+    var subSeg = qs('#sub-seg');
+    if (subSeg) subSeg.hidden = currentType !== 'vbg';
     qs('#wrap-pao2').hidden = currentType === 'vbg';
     qs('#wrap-pvo2').hidden = currentType !== 'vbg';
-    qs('#vbg-note').hidden = currentType !== 'vbg';
+    var note = qs('#vbg-note');
+    if (note) {
+      note.hidden = currentType !== 'vbg';
+      if (currentType === 'vbg') { note.textContent = VBG_NOTE[currentSub]; isoNode(note); }
+    }
     if (save) sSet(K_TYPE, currentType);
   }
 
@@ -1204,10 +1544,14 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
   function readInputs() {
     var v = {};
     FIELD_KEYS.forEach(function (k) { v[k] = fieldEl(k).value.trim(); });
+    var refEl = qs('[data-s="refag"]'), tolEl = qs('[data-s="metalktol"]');
     var out = {
       type: currentType,
+      subtype: currentType === 'vbg' ? currentSub : null,
       pH: v.pH, pco2: v.pco2, hco3: v.hco3,
-      na: v.na, cl: v.cl, alb: v.alb, lactate: v.lactate, spo2: v.spo2
+      na: v.na, cl: v.cl, alb: v.alb, lactate: v.lactate, spo2: v.spo2,
+      refAG: refEl ? refEl.value.trim() : '',
+      metAlkTol: tolEl ? tolEl.value : '5'
     };
     if (currentType === 'vbg') out.pvo2 = v.pvo2; else out.pao2 = v.pao2;
     return out;
@@ -1216,50 +1560,85 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
     var v = Math.round(x * 10) / 10;
     return String(v);
   }
+  function faNum(n) {
+    var d = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    return String(n).replace(/\d/g, function (c) { return d[Number(c)]; });
+  }
 
   /* ---------- render result ---------- */
   var resultEl = null;
+  function renderNotice(title, term, lines, summaryLines) {
+    resultEl.innerHTML = '';
+    var fc = el('div', 'card findings');
+    var row = el('div', 'finding sev-danger');
+    var head = el('div', 'f-head');
+    head.appendChild(el('span', 'dot'));
+    var ft = el('span', 'f-title', title); isoNode(ft); head.appendChild(ft);
+    row.appendChild(head);
+    if (term) row.appendChild(el('div', 'f-term', term));
+    (lines || []).forEach(function (ln) {
+      var b = el('p', 'f-body', ln); isoNode(b); row.appendChild(b);
+    });
+    fc.appendChild(row);
+    resultEl.appendChild(fc);
+    if (summaryLines && summaryLines.length) {
+      var sc = el('div', 'card sum-card');
+      sc.appendChild(el('div', 'sum-title', 'خلاصهٔ عددی'));
+      var sm = el('div', 'summary');
+      sm.setAttribute('dir', 'ltr');
+      summaryLines.forEach(function (line) { sm.appendChild(el('div', '', line)); });
+      sc.appendChild(sm);
+      resultEl.appendChild(sc);
+    }
+  }
   function render(res) {
     resultEl.innerHTML = '';
     if (!res.ok) {
-      var box = el('div', 'card empty');
-      var p = el('p', '', res.reason === 'range'
-        ? 'یکی از مقادیر خارج از محدودهٔ منطقی است — دوباره بررسی کن.'
-        : 'برای تفسیر، pH، PaCO₂ و HCO₃⁻ را وارد کن یا یکی از کیس‌های آمادهٔ بالا را بزن.');
-      isoNode(p);
-      box.appendChild(p);
-      resultEl.appendChild(box);
+      if (res.reason === 'hh') {
+        renderNotice('ورودی ناسازگار — تفسیر قطعی صادر نشد', 'Inconsistent inputs — no definitive interpretation', res.messages, res.summary);
+      } else if (res.reason === 'invalid') {
+        renderNotice('ورودی نامعتبر', 'Invalid input', res.messages, []);
+      } else {
+        var pco2Lbl = currentType === 'vbg' ? 'PvCO₂' : 'PaCO₂';
+        renderNotice('برای تفسیر، مقادیر اصلی را وارد کن', 'Core inputs missing', [
+          'pH، ' + pco2Lbl + ' و HCO₃⁻ را وارد کن یا یکی از کیس‌های آمادهٔ بالا را بزن.'
+        ], []);
+      }
       return;
     }
-    var raw = readInputs();
-    var pHn = ABG.num(raw.pH), pco2n = ABG.num(raw.pco2), hco3n = ABG.num(raw.hco3);
 
     var hero = el('div', 'hero sev-' + res.hero.sev);
     var top = el('div', 'hero-top');
     var pill = el('span', 'pill', res.phWordFa); isoNode(pill); top.appendChild(pill);
-    top.appendChild(el('span', 'pill ghost ltr mono', currentType.toUpperCase()));
+    top.appendChild(el('span', 'pill ghost ltr mono', res.sampleCode));
     hero.appendChild(top);
     var hTitle = el('h2', 'hero-title', res.hero.fa); isoNode(hTitle); hero.appendChild(hTitle);
     hero.appendChild(el('p', 'hero-term', res.hero.en));
     hero.appendChild(el('p', 'hero-sum',
-      'pH ' + pHn.toFixed(2) + '  ·  ' + (currentType === 'vbg' ? 'PvCO₂' : 'PaCO₂') + ' ' + trim1(pco2n) + '  ·  HCO₃⁻ ' + trim1(hco3n)));
+      'pH ' + res.pH.toFixed(2) + '  ·  ' + res.pco2Name + ' ' + trim1(res.pco2) + '  ·  HCO₃⁻ ' + trim1(res.hco3) + '  ·  ' + res.sampleCode));
     resultEl.appendChild(hero);
 
     var fc = el('div', 'card findings');
-    res.findings.forEach(function (f) {
-      var row = el('div', 'finding sev-' + f.sev);
-      var head = el('div', 'f-head');
-      head.appendChild(el('span', 'dot'));
-      var fTitle = el('span', 'f-title', f.titleFa); isoNode(fTitle); head.appendChild(fTitle);
-      row.appendChild(head);
-      if (f.term) row.appendChild(el('div', 'f-term', f.term));
-      if (f.ltr) row.appendChild(el('div', 'f-ltr', f.ltr));
-      if (f.bodyFa) {
-        var b = el('p', 'f-body', f.bodyFa);
-        isoNode(b);
-        row.appendChild(b);
-      }
-      fc.appendChild(row);
+    res.sections.forEach(function (sec) {
+      if (!sec.items || !sec.items.length) return;
+      var h = el('div', 'sub-t', faNum(sec.n) + '. ' + sec.titleFa);
+      isoNode(h);
+      fc.appendChild(h);
+      sec.items.forEach(function (f) {
+        var row = el('div', 'finding sev-' + f.sev);
+        var head = el('div', 'f-head');
+        head.appendChild(el('span', 'dot'));
+        var fTitle = el('span', 'f-title', f.titleFa); isoNode(fTitle); head.appendChild(fTitle);
+        row.appendChild(head);
+        if (f.term) row.appendChild(el('div', 'f-term', f.term));
+        if (f.ltr) row.appendChild(el('div', 'f-ltr', f.ltr));
+        if (f.bodyFa) {
+          var b = el('p', 'f-body', f.bodyFa);
+          isoNode(b);
+          row.appendChild(b);
+        }
+        fc.appendChild(row);
+      });
     });
     resultEl.appendChild(fc);
 
@@ -1278,6 +1657,7 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
   /* ---------- presets & cases ---------- */
   function applyInputs(c) {
     setType(c.inputs.type, true);
+    if (c.inputs.type === 'vbg') setSubtype(c.inputs.subtype === 'cvbg' || c.inputs.subtype === 'mvbg' ? c.inputs.subtype : 'pvbg', true);
     FIELD_KEYS.forEach(function (k) {
       var val = (c.inputs[k] === undefined || c.inputs[k] === null) ? '' : String(c.inputs[k]);
       var inp = fieldEl(k);
@@ -1423,8 +1803,11 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
   function init() {
     resultEl = qs('#result');
 
+    var savedSub = sGet(K_SUB);
+    setSubtype(savedSub === 'cvbg' || savedSub === 'mvbg' ? savedSub : 'pvbg', false);
     var savedType = sGet(K_TYPE);
     setType(savedType === 'vbg' ? 'vbg' : 'abg', false);
+
     FIELD_KEYS.forEach(function (k) {
       var v = sGet(kF(k));
       if (v !== null && v !== '') {
@@ -1433,12 +1816,23 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
         inp.classList.toggle('bad', ABG.num(v) === null);
       }
     });
+    qs('[data-s="refag"]').value = sGet(kS('refag')) || '';
+    var tolSaved = sGet(kS('metalktol'));
+    if (tolSaved && ['2', '3', '4', '5'].indexOf(tolSaved) !== -1) qs('[data-s="metalktol"]').value = tolSaved;
 
-    qsa('.seg button').forEach(function (b) {
+    qsa('.seg[role="group"] > button[data-type]').forEach(function (b) {
       b.addEventListener('click', function () {
         var t = b.getAttribute('data-type');
         if (t === currentType) return;
         setType(t, true);
+        compute();
+      });
+    });
+    qsa('#sub-seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var s = b.getAttribute('data-sub');
+        if (s === currentSub) return;
+        setSubtype(s, true);
         compute();
       });
     });
@@ -1450,6 +1844,18 @@ PvCO₂ &gt; 55 mmHg   → hypercarbia confirmed in ~88%
         if (val === '') sDel(kF(k)); else sSet(kF(k), inp.value);
         compute();
       });
+    });
+    var refEl = qs('[data-s="refag"]');
+    refEl.addEventListener('input', function () {
+      var val = refEl.value.trim();
+      refEl.classList.toggle('bad', val !== '' && (ABG.num(val) === null || ABG.num(val) < 5 || ABG.num(val) > 25));
+      if (val === '') sDel(kS('refag')); else sSet(kS('refag'), refEl.value);
+      compute();
+    });
+    var tolEl = qs('[data-s="metalktol"]');
+    tolEl.addEventListener('change', function () {
+      sSet(kS('metalktol'), tolEl.value);
+      compute();
     });
     qs('#clear-btn').addEventListener('click', function () {
       FIELD_KEYS.forEach(function (k) {
