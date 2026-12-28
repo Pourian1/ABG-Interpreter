@@ -53,7 +53,9 @@ ul{padding:0;list-style:none;}
 .wrap{max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));}
 @media (min-width:780px){ .wrap{max-width:980px;} }
 
-.top{padding:6px 4px 2px;}
+.top{padding:6px 4px 2px;display:flex;align-items:center;gap:12px;}
+.top > div{min-width:0;}
+.app-logo{width:52px;height:52px;border-radius:14px;flex:0 0 auto;display:block;}
 .top h1{font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.3;}
 .top .sub{font-size:12.5px;color:var(--quiet);margin-top:2px;}
 
@@ -271,8 +273,22 @@ ul{padding:0;list-style:none;}
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>تفسیر گاز خون</h1>
-    <p class="sub"><bdi class="ltr mono">ABG / VBG</bdi> · اورژانس و قلب · آفلاین</p>
+    <svg class="app-logo" viewBox="0 0 1024 1024" role="img" aria-label="ABG and VBG Interpreter logo" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1024" height="1024" rx="180" fill="#081216"/>
+      <g stroke="#233c44" stroke-width="4">
+        <path d="M284 170v684M398 170v684M512 170v684M626 170v684M740 170v684"/>
+        <path d="M170 284h684M170 398h684M170 512h684M170 626h684M170 740h684"/>
+      </g>
+      <path d="M170 854h714M170 854V140" fill="none" stroke="#e6eef0" stroke-width="16" stroke-linecap="round"/>
+      <path d="M210 790C420 765 650 565 830 270" fill="none" stroke="#eb1e32" stroke-width="30" stroke-linecap="round"/>
+      <path d="M230 250C380 470 600 625 820 750" fill="none" stroke="#00c3c3" stroke-width="26" stroke-linecap="round"/>
+      <circle cx="578" cy="562" r="54" fill="#fff"/>
+      <circle cx="578" cy="562" r="32" fill="#eb1e32"/>
+    </svg>
+    <div>
+      <h1>تفسیر گاز خون</h1>
+      <p class="sub"><bdi class="ltr mono">ABG / VBG</bdi> · اورژانس و قلب · آفلاین</p>
+    </div>
   </header>
 
   <div class="tabbar">

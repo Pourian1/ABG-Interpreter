@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="ABG and VBG Interpreter logo">
+  <rect width="1024" height="1024" rx="180" fill="#081216"/>
+  <g stroke="#233c44" stroke-width="4">
+    <path d="M284 170v684M398 170v684M512 170v684M626 170v684M740 170v684"/>
+    <path d="M170 284h684M170 398h684M170 512h684M170 626h684M170 740h684"/>
+  </g>
+  <path d="M170 854h714M170 854V140" fill="none" stroke="#e6eef0" stroke-width="16" stroke-linecap="round"/>
+  <path d="M210 790C420 765 650 565 830 270" fill="none" stroke="#eb1e32" stroke-width="30" stroke-linecap="round"/>
+  <path d="M230 250C380 470 600 625 820 750" fill="none" stroke="#00c3c3" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="578" cy="562" r="54" fill="#fff"/>
+  <circle cx="578" cy="562" r="32" fill="#eb1e32"/>
+</svg>
