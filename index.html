@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>تفسیر گاز خون</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ABG/VBG">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#081116">
 <style>
 :root{
   --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
@@ -194,6 +202,70 @@ ul{padding:0;list-style:none;}
 .ddx-group{margin-top:10px;}
 .ddx-gt{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:4px;}
 .ddx-list{margin:0;padding-right:18px;font-size:12.5px;line-height:1.65;color:var(--muted,#5a6472);}
+
+/* ---------- compare (serial ABG) ---------- */
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr));}
+.tab{font-size:12.5px;padding:0 2px;line-height:1.25;}
+.cmp-grid{display:grid;gap:12px;}
+.cmp-in{min-width:0;}
+.cmp-out{min-width:0;}
+.cmp-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.cbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--fill);color:var(--text);font-size:13px;font-weight:650;cursor:pointer;transition:transform .12s ease-out;}
+.cbtn:active{transform:scale(.97);}
+.cbtn.primary{background:var(--key);color:var(--on-key);}
+.cbtn[disabled]{opacity:.4;pointer-events:none;}
+.cmp-hint{flex:1 1 100%;font-size:12px;color:var(--quiet);line-height:1.7;margin-top:2px;}
+.cmp-samples{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
+.cmp-sample{padding:12px 14px 14px;margin-top:0;}
+.cmp-sh{display:flex;align-items:center;gap:8px;margin-bottom:2px;}
+.cmp-stitle{font-size:14px;font-weight:750;}
+.cmp-role{font-size:11px;font-weight:650;color:var(--quiet);background:var(--fill);border-radius:999px;padding:3px 9px;}
+.cmp-role[data-role="current"]{background:var(--key);color:var(--on-key);}
+.cmp-del{margin-right:auto;min-height:38px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--danger);font-size:12.5px;font-weight:650;cursor:pointer;}
+.cmp-del[disabled]{opacity:.3;pointer-events:none;}
+.cmp-sample .field input[type="datetime-local"]{font-size:14px;text-align:left;padding:0 10px;}
+.cmp-note{font-size:12px;color:var(--quiet);line-height:1.65;margin:10px 4px 0;}
+.cmp-empty{padding:18px 16px;color:var(--quiet);font-size:13.5px;line-height:1.8;}
+.cmp-sec-title{font-size:15px;font-weight:750;line-height:1.5;margin:0 0 2px;}
+.cmp-sec .finding:first-of-type{padding-top:6px;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px -2px 0;padding-bottom:4px;}
+.cmp-table{width:100%;min-width:520px;border-collapse:collapse;direction:ltr;text-align:left;font-family:var(--mono);font-size:12px;line-height:1.5;}
+.cmp-table th{font-size:10.5px;font-weight:650;color:var(--quiet);padding:6px;border-bottom:1px solid var(--fill);white-space:nowrap;}
+.cmp-table td{padding:6px;border-bottom:1px solid var(--fill);vertical-align:top;white-space:nowrap;}
+.cmp-table td.pname{font-weight:650;white-space:normal;min-width:110px;}
+.cmp-table td.pname .unit{display:block;font-weight:400;font-size:10px;color:var(--quiet);}
+.cmp-table .missing{color:var(--faint);}
+.cmp-table td.arrow{font-weight:700;font-size:14px;}
+.tbl-cap{font-size:11.5px;color:var(--quiet);line-height:1.65;margin:8px 2px 0;}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:12px;}
+.tr-card{background:var(--fill);border-radius:14px;padding:10px 10px 8px;min-width:0;}
+.tr-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:2px;}
+.tr-name{font-family:var(--mono);font-size:12px;font-weight:700;direction:ltr;}
+.tr-unit{font-family:var(--mono);font-size:10px;color:var(--quiet);direction:ltr;}
+.tr-svg{display:block;width:100%;height:auto;direction:ltr;}
+.tr-grid-line{stroke:currentColor;stroke-opacity:.15;stroke-width:1;}
+.tr-axis-txt{fill:var(--quiet);font-family:var(--mono);font-size:8.5px;}
+.tr-line{fill:none;stroke:var(--key);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+.tr-dot{fill:var(--key);}
+.tr-val{fill:var(--text);font-family:var(--mono);font-size:9px;font-weight:650;}
+.tr-x{fill:var(--quiet);font-family:var(--mono);font-size:8.5px;}
+.tr-note{font-size:11px;color:var(--quiet);line-height:1.6;margin-top:4px;}
+.tr-empty{font-size:11.5px;color:var(--quiet);line-height:1.7;padding:8px 2px;}
+.cmp-wrap{border-radius:20px;padding:14px 16px;margin-top:12px;background:var(--fill);}
+.cmp-wrap.sev-worse{border:1px solid var(--danger);}
+.cmp-wrap.sev-better{border:1px solid var(--ok);}
+.cmp-wrap.sev-stable{border:1px solid var(--fill);}
+.cmp-wrap.sev-insufficient{border:1px dashed var(--warn);}
+.cmp-wrap-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.cmp-wrap-pill{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:12px;font-weight:700;}
+.cmp-wrap.sev-worse .cmp-wrap-pill{background:var(--danger);color:var(--ground);}
+.cmp-wrap.sev-better .cmp-wrap-pill{background:var(--ok);color:var(--ground);}
+.cmp-wrap.sev-insufficient .cmp-wrap-pill{background:var(--warn);color:var(--ground);}
+.cmp-wrap-en{font-family:var(--mono);font-size:10.5px;color:var(--quiet);direction:ltr;text-align:left;}
+.cmp-wrap p{font-size:13.5px;line-height:1.8;margin-top:4px;}
+@media (min-width:780px){
+  .cmp-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;}
+}
 </style>
 </head>
 <body>
@@ -208,6 +280,7 @@ ul{padding:0;list-style:none;}
       <button type="button" class="tab" role="tab" id="tab-interp" aria-selected="true" aria-controls="panel-interp">مفسر سریع</button>
       <button type="button" class="tab" role="tab" id="tab-ref" aria-selected="false" aria-controls="panel-ref">راهنمای سریع</button>
       <button type="button" class="tab" role="tab" id="tab-cases" aria-selected="false" aria-controls="panel-cases">تمرین کیس</button>
+      <button type="button" class="tab" role="tab" id="tab-compare" aria-selected="false" aria-controls="panel-compare">مقایسهٔ ABGها</button>
     </nav>
   </div>
 
@@ -411,7 +484,8 @@ MUDPILES
             </tbody>
           </table>
           <div class="formula ltr" style="margin-top:8px">Hyperlactatemia = elevated lactate
-Lactic acidosis = elevated lactate WITH acidemia / low HCO₃⁻ (often high AG)
+Lactic acidosis = elevated lactate WITH metabolic acidosis (low HCO₃⁻ and/or high-AG acidosis) — NOT acidemia from a respiratory disorder alone
+  (e.g. high lactate + low pH + high HCO₃⁻ in respiratory acidosis is NOT proof of lactic acidosis)
 Serial lactate measurements are part of clinical reassessment.
 No single clearance target (e.g. ≥ 10–20% in 2 h) or normalisation time is universal.</div>
           <div class="sub-t">انواع لاکتات</div>
@@ -523,6 +597,22 @@ For exact page numbers or the latest updates, check the original publication or 
         <span class="stat"><span class="dot wrn"></span>نیاز به مرور<bdi class="ltr mono" id="stat-r">0/8</bdi></span>
       </div>
       <div class="cases-grid" id="cases-list"></div>
+    </section>
+
+    <section id="panel-compare" class="panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <div class="cmp-grid">
+        <div class="cmp-in">
+          <div class="card cmp-controls">
+            <button type="button" class="cbtn primary" id="cmp-preset">نمونهٔ تمرینی سریالی</button>
+            <button type="button" class="cbtn" id="cmp-add">+ افزودن نمونه</button>
+            <button type="button" class="cbtn" id="cmp-clear">پاک کردن همه</button>
+            <p class="cmp-hint p-iso">۲ تا ۵ نمونهٔ ABG شریانی را وارد کن. نمونهٔ قبلی با نمونهٔ فعلی مقایسه می‌شود و روند همهٔ نمونه‌ها در نمودار می‌آید. اگر تاریخ/ساعت همهٔ نمونه‌ها معتبر باشد مقایسه بر اساس زمان مرتب می‌شود؛ در غیر این صورت ترتیب کارت‌ها مبناست. مقادیر خالی هرگز صفر فرض نمی‌شوند و FiO₂ هم کسر (0.21–1.0) و هم درصد (21–100) پذیرفته می‌شود.</p>
+          </div>
+          <div id="cmp-samples" class="cmp-samples"></div>
+          <p id="cmp-order-note" class="cmp-note" hidden></p>
+        </div>
+        <div id="cmp-result" class="cmp-out" aria-live="polite"></div>
+      </div>
     </section>
   </main>
   <footer class="credit-footer" dir="ltr">© 2026 Mohammad Lakpourian</footer>
@@ -1224,9 +1314,14 @@ For exact page numbers or the latest updates, check the original publication or 
     }
 
     /* ---------- Section 5: Lactate ---------- */
+    /* High lactate + low pH alone does NOT prove lactic acidosis: acidemia must be attributable to a metabolic acidosis
+       (low HCO₃⁻ and/or HAGMA), not to a respiratory acidosis with normal/elevated HCO₃⁻. */
+    var metAcidDemonstrated = metAcid || (metAcidKind !== null) || (hco3 < 22 && !respAlk);
+    var lacAcidosis = (lac !== null && lac >= 2) ? metAcidDemonstrated : false;
+    var lacRespAcidemiaOnly = (lac !== null && lac >= 2 && !metAcidDemonstrated && phCode === 'acidemia');
+    var lacAttribution = null;
     if (lac !== null) {
-      var acidBaseNow = (hco3 < 22) || (phCode === 'acidemia');
-      var lacAcidosis = lac >= 2 && acidBaseNow;
+      lacAttribution = lac < 2 ? 'normal' : (lacAcidosis ? 'possible_lactic_acidosis' : (lacRespAcidemiaOnly ? 'hyperlactatemia_resp_acidemia_only' : 'hyperlactatemia_no_met_acidosis'));
       if (lac < 2) {
         summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  ✓  (< 2)');
         add(5, 'ok', 'لاکتات در محدودهٔ طبیعی', 'Lactate < 2 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  < 2',
@@ -1234,21 +1329,22 @@ For exact page numbers or the latest updates, check the original publication or 
       } else if (lac < 4) {
         summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  ↑  (2–4)');
         add(5, 'warn', 'هایپرلاکتاتمی (2–4 mmol/L)', 'Hyperlactatemia 2–4 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  (2–4)',
-          'لاکتات بالاتر از طبیعی است ← هایپرلاکتاتمی. ' + (lacAcidosis ? 'همراه با اسیدمی/بی‌کربنات پایین، با اسیدوز لاکتیک سازگار است؛ ' : 'بدون اسیدمی یا بی‌کربنات پایین، «اسیدوز لاکتیک» نیست؛ ') +
+          'لاکتات بالاتر از طبیعی است ← هایپرلاکتاتمی. ' + (lacAcidosis ? 'همراه با اسیدوز متابولیک اثبات‌شده (HCO₃⁻ پایین و/یا HAGMA)، با اسیدوز لاکتیک سازگار است؛ ' : lacRespAcidemiaOnly ? 'اسیدمی موجود از نوع تنفسی است و HCO₃⁻ پایین یا HAGMA دیده نمی‌شود؛ pH پایین به‌تنهایی اسیدوز لاکتیک را اثبات نمی‌کند. این یافته «هایپرلاکتاتمی بدون اسیدوز متابولیک/لاکتیک اثبات‌شده در این گاز» است؛ ' : 'بدون اسیدوز متابولیک (HCO₃⁻ پایین/HAGMA)، «اسیدوز لاکتیک» نیست؛ ') +
           'علل Type A (کاهش عرضه یا افزایش مصرف اکسیژن) و Type B (بیماری زمینه‌ای، دارو/توکسین، اختلال متابولیک) را با بالین و پرفیوژن بسنج؛ اندازه‌گیری سریال بخشی از بازبینی بالینی است. لاکتات به‌تنهایی شوک را تشخیص نمی‌دهد.');
       } else {
         summary.push('Lactate ' + nf(lac, 1) + ' mmol/L  ↑↑  (≥ 4)');
         add(5, 'danger', 'هایپرلاکتاتمی شدید (≥ 4 mmol/L)', 'Marked hyperlactatemia ≥ 4 mmol/L', 'Lactate ' + nf(lac, 1) + ' mmol/L  ≥ 4',
           'لاکتات ≥ 4 mmol/L هایپرلاکتاتمی شدید است و ارزیابی بالینی فوری می‌خواهد. لاکتات به‌تنهایی تشخیص شوک را ثابت نمی‌کند؛ باید همراه با فشار خون، پرفیوژن محیطی (CRT، mottling، انتهاهای سرد)، وضعیت هوشیاری، خروجی ادرار و بستر بالینی تفسیر شود. ' +
-          (lacAcidosis ? 'با اسیدمی/بی‌کربنات پایین، اسیدوز لاکتیک مطرح است. ' : 'اسیدوز لاکتیک زمانی مطرح است که لاکتات بالا با اسیدمی یا بی‌کربنات پایین همراه باشد؛ در این ورودی چنین اسیدمی دیده نمی‌شود. ') +
+          (lacAcidosis ? 'با اسیدوز متابولیک همراه، اسیدوز لاکتیک مطرح است. ' : lacRespAcidemiaOnly ? 'اسیدمی این ورودی از نوع اسیدوز تنفسی با HCO₃⁻ بالا/نرمال است؛ اسیدوز لاکتیک زمانی مطرح است که لاکتات بالا با اسیدوز متابولیک (HCO₃⁻ پایین و/یا HAGMA) همراه باشد، نه صرفاً pH پایین. فعلاً هایپرلاکتاتمی بدون اسیدوز متابولیک/لاکتیک اثبات‌شده در این گاز است. ' : 'اسیدوز لاکتیک زمانی مطرح است که لاکتات بالا با اسیدوز متابولیک (HCO₃⁻ پایین و/یا HAGMA) همراه باشد؛ در این ورودی اسیدوز متابولیک دیده نمی‌شود. ') +
           'Type A (ایسکمی/هیپوپرفیوژن، هیپوکسمی شدید، ایست قلبی، تشنج، فعالیت شدید) و Type B (نارسایی کبد/کلیه، بدخیمی، کمبود تیامین، متفورمین، سیانید، پروپوفول، سالیسیلات، الکل و...) را بررسی کن؛ اندازه‌گیری سریال برای پیگیری است و هدف پاک‌سازی ثابت جهانی برای همه بیماران وجود ندارد.');
       }
       if (lac >= 2) {
+        summary.push('Lactate ' + nf(lac, 1) + ' · ' + (lacAcidosis ? 'metabolic acidosis present → possible lactic acidosis' : lacRespAcidemiaOnly ? 'respiratory acidemia only → hyperlactatemia WITHOUT demonstrated lactic acidosis' : 'no metabolic acidosis → hyperlactatemia, not lactic acidosis'));
         add(5, 'info', 'هایپرلاکتاتمی در برابر اسیدوز لاکتیک', 'Hyperlactatemia vs lactic acidosis',
           'Lactate ' + nf(lac, 1) + ' mmol/L  ·  HCO₃⁻ ' + nf(hco3, 1) + '  ·  pH ' + nf(pH, 2),
-          'هایپرلاکتاتمی یعنی لاکتات بالا؛ اسیدوز لاکتیک یعنی لاکتات بالا همراه با اسیدمی یا بی‌کربنات پایین (اغلب با AG بالا). ' +
-          (lacAcidosis ? 'در این ورودی اسیدمی/بی‌کربنات پایین همراه است. ' : 'در این ورودی اسیدمی یا بی‌کربنات پایین دیده نمی‌شود، پس فعلاً هایپرلاکتاتمی بدون اسیدوز لاکتیک است. ') +
-          'در هر دو حالت، علت و پرفیوژن را بالینی بسنج.');
+          'هایپرلاکتاتمی یعنی لاکتات بالا؛ اسیدوز لاکتیک یعنی لاکتات بالا همراه با اسیدوز متابولیک اثبات‌شده (HCO₃⁻ پایین و/یا HAGMA، اغلب با AG بالا) — نه صرفاً pH پایین. ' +
+          (lacAcidosis ? 'در این ورودی اسیدوز متابولیک همراه است. ' : lacRespAcidemiaOnly ? 'در این ورودی اسیدمی از نوع تنفسی است و HCO₃⁻ پایین یا HAGMA دیده نمی‌شود؛ باید مشخص شود اسیدمی ناشی از کدام اختلال است — اینجا تنفسی — و صرف وجود اسیدمی شواهد اسیدوز لاکتیک نیست. فعلاً هایپرلاکتاتمی بدون اسیدوز لاکتیک اثبات‌شده است. ' : 'در این ورودی اسیدوز متابولیک دیده نمی‌شود، پس فعلاً هایپرلاکتاتمی بدون اسیدوز لاکتیک است. ') +
+          'در هر دو حالت، علت (Type A/Type B) و پرفیوژن را بالینی بسنج و در صورت لزوم ABG/لاکتات سریال بگیر.');
       }
     } else {
       add(5, 'info', 'لاکتات وارد نشده', 'Lactate not entered', 'Lactate field empty',
@@ -1421,7 +1517,7 @@ For exact page numbers or the latest updates, check the original publication or 
       sections: sections,
       findings: (function () { var out = []; sections.forEach(function (s) { out = out.concat(s.items); }); return out; })(),
       summary: summary,
-      pH: pH, pco2: pco2, hco3: hco3, pco2Name: S.pco2Name, lac: lac,
+      pH: pH, pco2: pco2, hco3: hco3, pco2Name: S.pco2Name, lac: lac, lactateAttribution: lacAttribution,
       ag: ag, agCorr: agCorr, refAG: refAG, metAlkTol: tol,
       deltaRatio: deltaRatio, deltaGap: deltaGap,
       flags: { metAcid: metAcid, metAlk: metAlk, respAcid: respAcid, respAlk: respAlk, metAcidKind: metAcidKind, respAcidPattern: respAcidPattern, respAlkPattern: respAlkPattern, unbalanced: unbalanced },
@@ -1429,8 +1525,1090 @@ For exact page numbers or the latest updates, check the original publication or 
     };
   }
 
+  /* ================================================================== */
+  /* Serial ABG comparison & trend analysis (Compare ABGs)              */
+  /* ================================================================== */
+
+  var SERIAL_DIR_THR = { pH: 0.01, pco2: 2, hco3: 1, pao2: 5, fio2: 0.02, pf: 10, na: 2, cl: 2, alb: 0.2, lactate: 0.2, ag: 2, agc: 2 };
+
+  function sgn(x, d) {
+    if (x === null || x === undefined || !isFinite(x)) return '\u2014';
+    var dd = (d === undefined) ? 1 : d;
+    var r = Number(x).toFixed(dd);
+    if (Number(r) === 0) return r;
+    return (x > 0 ? '+' : '\u2212') + Math.abs(Number(x)).toFixed(dd);
+  }
+  function dirOf(key, delta) {
+    if (delta === null || delta === undefined || !isFinite(delta)) return '';
+    var t = SERIAL_DIR_THR[key];
+    if (t === undefined) t = 0;
+    if (Math.abs(delta) < t) return '\u2192';
+    return delta > 0 ? '\u2191' : '\u2193';
+  }
+  function dirFaOf(d) {
+    if (d === '\u2191') return 'افزایش';
+    if (d === '\u2193') return 'کاهش';
+    if (d === '\u2192') return 'بدون تغییر معنادار';
+    return '\u2014';
+  }
+  function parseDt(s) {
+    if (s === null || s === undefined) return null;
+    var t = String(s).trim();
+    if (!t) return null;
+    t = t.replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 1776); })
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 1632); })
+      .replace(/\u066B/g, '.');
+    var m = t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})[T ](\d{1,2}):(\d{2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    m = t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    var d = new Date(t);
+    if (!isNaN(d.getTime())) return d;
+    return null;
+  }
+  function dtLabel(d) {
+    if (!d) return '';
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function parseSerialSample(raw, idx, opts) {
+    raw = raw || {};
+    var out = {
+      idx: idx, dtRaw: raw.dt ? String(raw.dt) : '', dt: parseDt(raw.dt),
+      invalidMessages: [], optionalErrors: [], hh: false, hhMessages: null, hhSummary: null,
+      res: null, interpOk: false, hasAnyData: false, missingCore: false,
+      hco3Estimated: false, fio2Error: null, fio2Unit: null, fio2Note: ''
+    };
+    function has(k) { return raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== ''; }
+    var pH = num(raw.pH), pco2 = num(raw.pco2), hco3 = num(raw.hco3);
+    var pao2 = num(raw.pao2), na = num(raw.na), cl = num(raw.cl), alb = num(raw.alb), lac = num(raw.lactate);
+    function opt(key, label, v, lo, hi, unit) {
+      if (!has(key)) return null;
+      if (v === null) { out.optionalErrors.push(label + ' عدد معتبر نیست.'); return null; }
+      if (v < lo || v > hi) { out.optionalErrors.push(label + ' ' + nf(v, 1) + ' خارج از محدودهٔ ' + lo + '–' + hi + (unit ? ' ' + unit : '') + ' است.'); return null; }
+      return v;
+    }
+    if (has('alb') && alb !== null && alb > 10) {
+      out.optionalErrors.push('آلبومین با واحد g/dL ناسازگار است؛ احتمالاً بر حسب g/L وارد شده (بر 10 تقسیم کن: 40 g/L = 4.0 g/dL).');
+      alb = null;
+    }
+    pao2 = opt('pao2', 'PaO₂', pao2, 10, 700, 'mmHg');
+    na = opt('na', 'Na⁺', na, 90, 200, 'mmol/L');
+    cl = opt('cl', 'Cl⁻', cl, 40, 160, 'mmol/L');
+    alb = opt('alb', 'Albumin', alb, 0.5, 10, 'g/dL');
+    lac = opt('lactate', 'Lactate', lac, 0, 30, 'mmol/L');
+
+    var fio2 = null;
+    if (has('fio2')) {
+      var ftxt = String(raw.fio2).trim().replace(/[%\u066A]\s*$/, '');
+      var fv = num(ftxt);
+      if (fv === null) out.fio2Error = 'FiO₂ عدد معتبر نیست.';
+      else if (fv >= 0.21 && fv <= 1.0) { fio2 = fv; out.fio2Unit = 'fraction'; out.fio2Note = 'FiO₂ ' + nf(fv, 2) + ' (کسر)'; }
+      else if (fv >= 21 && fv <= 100) { fio2 = fv / 100; out.fio2Unit = 'percent'; out.fio2Note = 'FiO₂ ' + nf(fio2, 2) + ' — ورودی ' + nf(fv, 0) + '٪ به‌عنوان درصد تفسیر شد → کسر ' + nf(fio2, 2); }
+      else out.fio2Error = 'FiO₂ ' + nf(fv, 2) + ' نامعتبر است؛ کسر 0.21–1.0 (مثل 0.40) یا درصد 21–100 (مثل 40) وارد کن.';
+    }
+    out.v = { pH: pH, pco2: pco2, hco3: hco3, pao2: pao2, na: na, cl: cl, alb: alb, lactate: lac, fio2: fio2 };
+
+    var corePresent = has('pH') && has('pco2') && has('hco3');
+    if (corePresent) {
+      var inp = { type: 'abg', pH: raw.pH, pco2: raw.pco2, hco3: raw.hco3 };
+      if (has('pao2')) inp.pao2 = raw.pao2;
+      if (has('na')) inp.na = raw.na;
+      if (has('cl')) inp.cl = raw.cl;
+      if (has('alb')) inp.alb = raw.alb;
+      if (has('lactate')) inp.lactate = raw.lactate;
+      if (opts && opts.refAG !== undefined) inp.refAG = opts.refAG;
+      if (opts && opts.metAlkTol !== undefined) inp.metAlkTol = opts.metAlkTol;
+      var res = interpret(inp);
+      if (res && res.ok) {
+        out.res = res; out.interpOk = true;
+        if (res.hco3 !== null && res.hco3 !== undefined && !has('hco3')) { out.v.hco3 = res.hco3; out.hco3Estimated = true; }
+      } else if (res && res.reason === 'hh') {
+        out.hh = true; out.hhMessages = res.messages; out.hhSummary = res.summary;
+      } else {
+        out.invalidMessages = (res && res.messages) ? res.messages.slice() : ['ورودی نامعتبر'];
+      }
+    } else {
+      out.missingCore = true;
+    }
+    out.ag = (na !== null && cl !== null && out.v.hco3 !== null) ? na - (cl + out.v.hco3) : null;
+    out.agc = (out.ag !== null && alb !== null) ? out.ag + 2.5 * (4 - alb) : null;
+    out.pf = (pao2 !== null && fio2 !== null) ? pao2 / fio2 : null;
+    if (out.pf === null) {
+      if (out.fio2Error) out.pfMissing = 'fio2_invalid';
+      else if (!has('fio2')) out.pfMissing = 'fio2';
+      else if (pao2 === null) out.pfMissing = has('pao2') ? 'pao2_invalid' : 'pao2';
+      else out.pfMissing = 'other';
+    }
+    out.hasAnyData = corePresent || has('pao2') || has('lactate') || has('na') || has('cl') || has('alb') || has('fio2');
+    return out;
+  }
+
+  function whyInvalidFa(s) {
+    if (s.hh) return 'ناسازگاری H–H (pH، PaCO₂ و HCO₃⁻ با Henderson–Hasselbalch همخوان نیستند)';
+    if (s.invalidMessages && s.invalidMessages.length) return s.invalidMessages.join(' ');
+    if (s.missingCore) return 'مقادیر اصلی (pH، PaCO₂، HCO₃⁻) کامل وارد نشده‌اند';
+    return 'معتبر نیست';
+  }
+
+  function compareSerial(samples, opts) {
+    opts = opts || {};
+    var refAGraw = num(opts.refAG), tolRaw = num(opts.metAlkTol);
+    var refAG = (refAGraw !== null && refAGraw >= 5 && refAGraw <= 25) ? refAGraw : 12;
+    var tol = (tolRaw !== null && tolRaw >= 1 && tolRaw <= 8) ? tolRaw : 5;
+
+    var list = (samples || []).map(function (r, i) { return parseSerialSample(r, i, { refAG: refAG, metAlkTol: tol }); });
+    var anyData = list.some(function (s) { return s.hasAnyData; });
+    if (!anyData || list.length < 2) return { ok: false, reason: 'empty', n: list.length, refAG: refAG };
+
+    var allDt = list.every(function (s) { return s.dt !== null; });
+    var ordered = list.slice();
+    if (allDt) {
+      ordered.sort(function (a, b) { return ((a.dt ? a.dt.getTime() : 0) - (b.dt ? b.dt.getTime() : 0)) || (a.idx - b.idx); });
+    }
+    var n = ordered.length;
+    var cur = ordered[n - 1], prev = ordered[n - 2], base = ordered[0];
+    ordered.forEach(function (s, i) {
+      s.pos = i;
+      if (i === n - 1) { s.role = 'current'; s.roleFa = 'فعلی (Current)'; s.roleEn = 'Current'; }
+      else if (i === n - 2) { s.role = 'previous'; s.roleFa = (n === 2) ? 'قبلی / پایه (Previous / Baseline)' : 'قبلی (Previous)'; s.roleEn = (n === 2) ? 'Previous / Baseline' : 'Previous'; }
+      else if (i === 0) { s.role = 'baseline'; s.roleFa = 'پایه (Baseline)'; s.roleEn = 'Baseline'; }
+      else { s.role = 'middle'; s.roleFa = 'میانی (Intermediate)'; s.roleEn = 'Intermediate'; }
+      s.tag = '#' + (s.idx + 1) + (s.dt ? ' · ' + dtLabel(s.dt) : '');
+      s.shortLabel = '#' + (s.idx + 1);
+    });
+
+    var orderNoteFa, orderNoteEn;
+    if (allDt) {
+      orderNoteFa = 'ترتیب زمانی بر اساس تاریخ/ساعت معتبر همهٔ نمونه‌ها مرتب شد (قدیمی‌ترین → جدیدترین). نمونهٔ قبلی: ' + prev.tag + ' — نمونهٔ فعلی: ' + cur.tag + '.';
+      orderNoteEn = 'Chronological order by valid Date/Time; previous #' + (prev.idx + 1) + ' vs current #' + (cur.idx + 1);
+    } else {
+      orderNoteFa = 'برچسب تاریخ/ساعت برای همهٔ نمونه‌ها کامل یا معتبر نیست؛ مقایسه بر اساس ترتیب کارت‌ها انجام شد و «قبلی» یعنی کارت ماقبل آخر و «فعلی» یعنی آخرین کارت (بدون مرتب‌سازی زمانی).';
+      orderNoteEn = 'Missing/invalid Date/Time in at least one sample → compared in card (slot) order, NOT chronological order';
+    }
+
+    function mk(sev, titleFa, term, ltr, bodyFa) {
+      return { sev: sev, titleFa: titleFa, term: term || '', ltr: ltr || '', bodyFa: bodyFa || '' };
+    }
+
+    /* ---------- comparison rows & charts ---------- */
+    var ROW_DEFS = [
+      { key: 'pH', label: 'pH', unit: '', dd: 2, get: function (s) { return s.v.pH; }, fmt: function (v) { return nf(v, 2); } },
+      { key: 'pco2', label: 'PaCO₂', unit: 'mmHg', dd: 1, get: function (s) { return s.v.pco2; }, fmt: function (v) { return nf(v, 1); } },
+      { key: 'hco3', label: 'HCO₃⁻', unit: 'mmol/L', dd: 1, get: function (s) { return s.v.hco3; }, fmt: function (v) { return nf(v, 1); } },
+      { key: 'pao2', label: 'PaO₂', unit: 'mmHg', dd: 0, get: function (s) { return s.v.pao2; }, fmt: function (v) { return nz(v); } },
+      { key: 'fio2', label: 'FiO₂', unit: 'کسر (0.21–1.0)', dd: 2, get: function (s) { return s.v.fio2; }, fmt: function (v) { return nf(v, 2); } },
+      { key: 'pf', label: 'P/F ratio', unit: 'mmHg', dd: 0, get: function (s) { return s.pf; }, fmt: function (v) { return nz(v); } },
+      { key: 'na', label: 'Na⁺', unit: 'mmol/L', dd: 0, get: function (s) { return s.v.na; }, fmt: function (v) { return nf(v, 0); } },
+      { key: 'cl', label: 'Cl⁻', unit: 'mmol/L', dd: 0, get: function (s) { return s.v.cl; }, fmt: function (v) { return nf(v, 0); } },
+      { key: 'alb', label: 'Albumin', unit: 'g/dL', dd: 1, get: function (s) { return s.v.alb; }, fmt: function (v) { return nf(v, 1); } },
+      { key: 'lactate', label: 'Lactate', unit: 'mmol/L', dd: 1, get: function (s) { return s.v.lactate; }, fmt: function (v) { return nf(v, 1); } },
+      { key: 'ag', label: 'AG', unit: 'mmol/L', dd: 1, get: function (s) { return s.ag; }, fmt: function (v) { return nf(v, 1); } },
+      { key: 'agc', label: 'AGc (تصحیح آلبومین)', unit: 'mmol/L', dd: 1, get: function (s) { return s.agc; }, fmt: function (v) { return nf(v, 1); } }
+    ];
+
+    var rows = [];
+    var missingRowNotes = [];
+    ROW_DEFS.forEach(function (r) {
+      var pv = r.get(prev), cv = r.get(cur);
+      if ((pv === null || pv === undefined) && (cv === null || cv === undefined)) return;
+      var pOk = (pv !== null && pv !== undefined && isFinite(pv));
+      var cOk = (cv !== null && cv !== undefined && isFinite(cv));
+      var delta = (pOk && cOk) ? cv - pv : null;
+      var pct = null;
+      if (delta !== null && r.key !== 'pH' && pv !== 0) pct = (delta / Math.abs(pv)) * 100;
+      var dir = dirOf(r.key, delta);
+      var note = '';
+      if (!pOk && cOk) { note = 'در نمونهٔ قبلی وارد نشده'; missingRowNotes.push(r.label + ': ' + note); }
+      else if (pOk && !cOk) { note = 'در نمونهٔ فعلی وارد نشده'; missingRowNotes.push(r.label + ': ' + note); }
+      else if (r.key === 'pH' && delta !== null) note = '%Δ برای pH معنی ندارد';
+      else if (delta !== null && pv === 0) note = 'مقدار قبلی صفر → %Δ محاسبه نشد';
+      rows.push({
+        key: r.key, label: r.label, unit: r.unit, dd: r.dd,
+        prevRaw: pOk ? pv : null, curRaw: cOk ? cv : null,
+        prevText: pOk ? r.fmt(pv) : '\u2014', curText: cOk ? r.fmt(cv) : '\u2014',
+        deltaRaw: delta, deltaText: (delta === null) ? '\u2014' : sgn(delta, r.dd),
+        pctRaw: pct, pctText: (pct === null) ? '\u2014' : sgn(pct, 1) + '%',
+        dir: dir || '', dirFa: dirFaOf(dir), note: note
+      });
+    });
+
+    var CHART_DEFS = [
+      { key: 'pH', titleFa: 'pH', unit: '', dd: 2, get: ROW_DEFS[0].get },
+      { key: 'pco2', titleFa: 'PaCO₂', unit: 'mmHg', dd: 1, get: ROW_DEFS[1].get },
+      { key: 'hco3', titleFa: 'HCO₃⁻', unit: 'mmol/L', dd: 1, get: ROW_DEFS[2].get },
+      { key: 'pao2', titleFa: 'PaO₂', unit: 'mmHg', dd: 0, get: ROW_DEFS[3].get },
+      { key: 'pf', titleFa: 'P/F ratio', unit: 'mmHg', dd: 0, get: ROW_DEFS[5].get },
+      { key: 'lactate', titleFa: 'Lactate', unit: 'mmol/L', dd: 1, get: ROW_DEFS[9].get },
+      { key: 'agc', titleFa: 'AGc', unit: 'mmol/L', dd: 1, get: ROW_DEFS[11].get },
+      { key: 'ag', titleFa: 'AG', unit: 'mmol/L', dd: 1, get: ROW_DEFS[10].get }
+    ];
+    var charts = CHART_DEFS.map(function (c) {
+      var pts = [];
+      ordered.forEach(function (s) {
+        var v = c.get(s);
+        if (v !== null && v !== undefined && isFinite(v)) {
+          pts.push({ v: v, lbl: '#' + (s.idx + 1), role: s.role, dt: dtLabel(s.dt) });
+        }
+      });
+      var note = '';
+      if (c.key === 'pf') {
+        var noFio2 = ordered.filter(function (s) { return s.v.fio2 === null; });
+        if (pts.length === 0) note = 'اطلاعات کافی برای محاسبه P/F ratio وجود ندارد (برای هر نمونه PaO₂ و FiO₂ لازم است).';
+        else if (noFio2.length) note = 'برای نمونه‌های بدون FiO₂ معتبر، P/F ratio محاسبه نشد (اطلاعات کافی نیست).';
+      }
+      if (c.key === 'agc') {
+        var noAlb = ordered.filter(function (s) { return s.agc === null && s.ag !== null; });
+        if (noAlb.length && pts.length) note = 'برای نمونه‌های بدون آلبومین، AGc محاسبه نشد (فقط AG خام موجود است).';
+      }
+      return { key: c.key, titleFa: c.titleFa, unit: c.unit, dd: c.dd, points: pts, note: note };
+    });
+
+    /* ---------- ordering list for section 1 ---------- */
+    var orderLtr = ordered.map(function (s, i) {
+      return 'P' + (i + 1) + '  #' + (s.idx + 1) + '  ' + (s.dt ? dtLabel(s.dt) : 'no-date') + '  ' + s.roleEn + (s.interpOk ? '' : '  (invalid/incomplete)');
+    }).join('\n');
+
+    /* ---------- acid–base evolution ---------- */
+    var ev = [];
+    var meta = { worse: 0, better: 0, mixed: false, newMetAcid: false, newMetAlk: false, respWorse: false, respBetter: false, metBetter: false, acocAcid: false, acocAlk: false, other: false };
+    var status = 'insufficient';
+    var hasCore = prev.interpOk && cur.interpOk;
+    var Pf = prev.res ? prev.res.flags : null;
+    var Cf = cur.res ? cur.res.flags : null;
+    var dPH = (prev.v.pH !== null && cur.v.pH !== null) ? cur.v.pH - prev.v.pH : null;
+    var dP = (prev.v.pco2 !== null && cur.v.pco2 !== null) ? cur.v.pco2 - prev.v.pco2 : null;
+    var dH = (prev.v.hco3 !== null && cur.v.hco3 !== null) ? cur.v.hco3 - prev.v.hco3 : null;
+    var meaningful = null;
+    var headlineFa = [];
+    var mixedPushed = false;
+
+    function stateFa(s, other) {
+      if (!s.res) return 'تفسیر معتبر نیست';
+      var f = s.res.flags, parts = [];
+      if (f.metAcid) parts.push(f.metAcidKind === 'high' ? 'اسیدوز متابولیک با آنیون گپ بالا' : f.metAcidKind === 'normal' ? 'اسیدوز متابولیک با آنیون گپ نرمال' : 'اسیدوز متابولیک');
+      if (f.respAcid) parts.push('اسیدوز تنفسی' + (f.respAcidPattern === 'acute' ? ' حاد' : f.respAcidPattern === 'chronic' ? ' مزمن' : f.respAcidPattern === 'acute-on-chronic' ? ' حاد روی مزمن' : ''));
+      if (f.respAlk) parts.push('آلکالوز تنفسی' + (f.respAlkPattern === 'acute' ? ' حاد' : f.respAlkPattern === 'chronic' ? ' مزمن' : ''));
+      if (f.metAlk) {
+        var suppress = other && other.v && other.v.hco3 !== null && s.v.hco3 !== null && s.v.hco3 <= other.v.hco3 - 2;
+        if (!suppress) parts.push('آلکالوز متابولیک');
+      }
+      if (!parts.length) parts.push(f.unbalanced ? 'الگوی اسید–باز نامعمول' : 'تعادل اسید–باز طبیعی');
+      return parts.join(' + ');
+    }
+    function stateEn(s, other) {
+      if (!s.res) return 'Invalid / not interpretable';
+      var f = s.res.flags, parts = [];
+      if (f.metAcid) parts.push(f.metAcidKind === 'high' ? 'High-AG metabolic acidosis' : f.metAcidKind === 'normal' ? 'Normal-AG metabolic acidosis' : 'Metabolic acidosis');
+      if (f.respAcid) parts.push('Respiratory acidosis' + (f.respAcidPattern === 'acute' ? ' (acute)' : f.respAcidPattern === 'chronic' ? ' (chronic)' : f.respAcidPattern === 'acute-on-chronic' ? ' (acute-on-chronic)' : ''));
+      if (f.respAlk) parts.push('Respiratory alkalosis' + (f.respAlkPattern === 'acute' ? ' (acute)' : f.respAlkPattern === 'chronic' ? ' (chronic)' : ''));
+      if (f.metAlk) {
+        var suppress = other && other.v && other.v.hco3 !== null && s.v.hco3 !== null && s.v.hco3 <= other.v.hco3 - 2;
+        if (!suppress) parts.push('Metabolic alkalosis');
+      }
+      if (!parts.length) parts.push(f.unbalanced ? 'Unusual acid–base pattern' : 'Normal acid–base balance');
+      return parts.join(' + ');
+    }
+    function showMetAlk(s, other) {
+      if (!s.res) return false;
+      if (!s.res.flags.metAlk) return false;
+      if (other && other.v && other.v.hco3 !== null && s.v.hco3 !== null && s.v.hco3 <= other.v.hco3 - 2) return false;
+      return true;
+    }
+
+    var expAcH = 0, expChH = 0;
+    if (dP !== null) {
+      expAcH = dP >= 0 ? 0.10 * dP : -0.20 * Math.abs(dP);
+      expChH = dP >= 0 ? 0.35 * dP : -0.45 * Math.abs(dP);
+    }
+
+    if (!hasCore) {
+      ev.push(mk('warn', 'دادهٔ کافی برای تحلیل سیر اسید–باز وجود ندارد', 'Insufficient data for acid–base evolution',
+        'prev #' + (prev.idx + 1) + ': ' + (prev.interpOk ? 'valid' : 'INVALID/INCOMPLETE') + '\n' +
+        'cur  #' + (cur.idx + 1) + ': ' + (cur.interpOk ? 'valid' : 'INVALID/INCOMPLETE'),
+        'نمونهٔ قبلی (' + prev.tag + '): ' + (prev.interpOk ? 'برای تفسیر اسید–باز معتبر است.' : whyInvalidFa(prev) + '.') +
+        ' نمونهٔ فعلی (' + cur.tag + '): ' + (cur.interpOk ? 'برای تفسیر اسید–باز معتبر است.' : whyInvalidFa(cur) + '.') +
+        ' برای تحلیل سیر اسید–باز، هر دو نمونه به pH، PaCO₂ و HCO₃⁻ معتبر و همخوان با Henderson–Hasselbalch نیاز دارند؛ تشخیص قطعی صادر نشد.'));
+      meta.other = true;
+      status = 'insufficient';
+    } else {
+      ev.push(mk('info', 'الگوی اسید–باز نمونهٔ قبلی و فعلی', 'Acid–base pattern: previous vs current',
+        'prev #' + (prev.idx + 1) + '  ' + stateEn(prev, null) + '   pH ' + nf(prev.v.pH, 2) + ' · PaCO₂ ' + nf(prev.v.pco2, 1) + ' · HCO₃⁻ ' + nf(prev.v.hco3, 1) + '\n' +
+        'cur  #' + (cur.idx + 1) + '  ' + stateEn(cur, prev) + '   pH ' + nf(cur.v.pH, 2) + ' · PaCO₂ ' + nf(cur.v.pco2, 1) + ' · HCO₃⁻ ' + nf(cur.v.hco3, 1),
+        'برچسب‌های تک‌نمونه‌ای فقط برای زمینه آمده‌اند: نمونهٔ قبلی «' + stateFa(prev, null) + '» و نمونهٔ فعلی «' + stateFa(cur, prev) + '». برچسب آلکالوز/اسیدوز متابولیک در تفسیر تک‌نمونه‌ای ممکن است از Delta ratio بیاید و در زمینهٔ اسیدوز تنفسی مزمن با HCO₃⁻ پایهٔ بالا می‌تواند بالای کاذب باشد؛ در سیر سریال، تغییر نسبت به نمونهٔ قبلی مرجع است.'));
+
+      meaningful = (Math.abs(dPH) >= 0.02) || (Math.abs(dP) >= 3) || (Math.abs(dH) >= 2);
+      if (!meaningful) {
+        ev.push(mk('ok', 'تغییر معنادار اسید–باز دیده نمی‌شود', 'No meaningful acid–base change',
+          'ΔpH ' + sgn(dPH, 2) + '  ·  ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1) + '\n' +
+          'noise thresholds: |ΔpH| < 0.02 · |ΔPaCO₂| < 3 mmHg · |ΔHCO₃⁻| < 2 mmol/L',
+          'تغییرات pH، PaCO₂ و HCO₃⁻ همگی زیر آستانهٔ نویز/خطای اندازه‌گیری‌اند؛ بنابراین هیچ تشخیص جدید یا بدترشدن حادی از این تغییرات استنباط نمی‌شود (نه اسیدوز/آلکالوز جدید، نه اختلال مختلط). اگر درمان یا وضعیت بالینی تغییر کرده، تفسیر باید با بالین و مقادیر مطلق انجام شود.'));
+        status = 'stable';
+      } else {
+        var prevChronicRA = !!(Pf.respAcid && Pf.respAcidPattern === 'chronic');
+        var prevAcuteRA = !!(Pf.respAcid && (Pf.respAcidPattern === 'acute' || Pf.respAcidPattern === 'acute-on-chronic'));
+        var prevChronicRAlk = !!(Pf.respAlk && Pf.respAlkPattern === 'chronic');
+        var prevAcuteRAlk = !!(Pf.respAlk && Pf.respAlkPattern === 'acute');
+        var prevMetAcid = !!Pf.metAcid;
+        var prevMetAlk = !!Pf.metAlk && showMetAlk(prev, null);
+        var curMetAcid = !!Cf.metAcid;
+        var curMetAlk = showMetAlk(cur, prev);
+        var curRespAcid = !!Cf.respAcid;
+        var curRespAlk = !!Cf.respAlk;
+
+        var rising = dP >= 3;
+        var falling = dP <= -3;
+        var deltaTxt = 'ΔpH ' + sgn(dPH, 2) + '  ·  ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1) + '\n' +
+          'expected for ΔPaCO₂: acute ΔHCO₃⁻ = ' + sgn(expAcH, 1) + '  ·  chronic ΔHCO₃⁻ = ' + sgn(expChH, 1);
+
+        var recoveringMetAcid = prevMetAcid && dH >= 2 && dPH >= 0.02 && cur.v.hco3 <= 26;
+
+        /* ---- new / worsening metabolic acidosis ---- */
+        var unexplainedLow = false;
+        if (dH <= -2) {
+          if (falling) unexplainedLow = dH < expChH - 2.5;
+          else unexplainedLow = dH <= -2.5;
+        }
+        var curAgUse = cur.agc !== null ? cur.agc : cur.ag;
+        var curAgKind = curAgUse === null ? null : (curAgUse > refAG ? 'high' : 'normal');
+        var newMetAcid = false;
+        if (unexplainedLow && (curMetAcid || (cur.v.hco3 !== null && cur.v.hco3 < 22) || (curAgKind === 'high' && cur.v.hco3 < 24))) newMetAcid = true;
+        if (curMetAcid && !prevMetAcid && dH <= -2 && !(falling && dH >= expChH - 2.5)) newMetAcid = true;
+        if (newMetAcid) {
+          meta.newMetAcid = true; meta.worse += 1;
+          var acidTitle = prevMetAcid ? 'بدترشدن اسیدوز متابولیک قبلی' : 'اسیدوز متابولیک جدید';
+          var acidKindFa = curAgKind === 'high' ? ' با آنیون گپ بالا (HAGMA)' : curAgKind === 'normal' ? ' با آنیون گپ نرمال (NAGMA)' : '';
+          var acidBody = 'HCO₃⁻ از ' + nf(prev.v.hco3, 1) + ' به ' + nf(cur.v.hco3, 1) + ' تغییر کرده (Δ ' + sgn(dH, 1) + ' mmol/L)';
+          if (rising && Math.abs(dP) >= 3) acidBody += ' در حالی که PaCO₂ نیز ' + sgn(dP, 1) + ' mmHg افزایش یافته';
+          else if (falling && Math.abs(dP) >= 3) acidBody += ' که از حد انتظار جبران آلکالوز تنفسی (ΔHCO₃⁻ مزمن ' + sgn(expChH, 1) + ') بیشتر است';
+          else acidBody += ' بدون تغییر معنادار PaCO₂';
+          acidBody += '؛ این کاهش HCO₃⁻ با تغییر PaCO₂ توضیح داده نمی‌شود و اسیدوز متابولیک ' + (prevMetAcid ? 'بدترشده' : 'جدید') + ' را مطرح می‌کند. ';
+          if (curAgUse !== null) {
+            acidBody += 'AG ' + (cur.agc !== null ? 'تصحیح‌شده' : 'خام (آلبومین وارد نشده)') + ' = ' + nf(curAgUse, 1) + ' (مرجع ' + nf(refAG, 0) + ') ← ' + (curAgKind === 'high' ? 'HAGMA' : 'NAGMA') + '. ';
+          } else {
+            acidBody += 'برای تفکیک HAGMA/NAGMA، Na⁺، Cl⁻ (و آلبومین) را وارد کن. ';
+          }
+          if (cur.v.lactate !== null && cur.v.lactate >= 2) {
+            acidBody += 'لاکتات فعلی ' + nf(cur.v.lactate, 1) + ' mmol/L — همراه با اسیدوز متابولیک، با اسیدوز لاکتیک سازگار است (تخمینی؛ با بالین بسنج). ';
+          }
+          if (prevChronicRA) acidBody += 'زمینه: اسیدوز تنفسی مزمن پایه با HCO₃⁻ بالا؛ کاهش HCO₃⁻ نسبت به پایه، اسیدوز متابولیک هم‌زمان را نشان می‌دهد (نه بازگشت به نرمال). ';
+          if (curMetAcid && cur.v.hco3 !== null) {
+            var wmid = 1.5 * cur.v.hco3 + 8, wlo = wmid - 2, whi = wmid + 2;
+            var inW = cur.v.pco2 >= wlo && cur.v.pco2 <= whi;
+            acidBody += "Winter's برای HCO₃⁻ فعلی: PaCO₂ مورد انتظار = 1.5×" + nf(cur.v.hco3, 1) + ' + 8 = ' + nf(wmid, 1) + ' ± 2 → ' + nf(wlo, 1) + '–' + nf(whi, 1) + '؛ PaCO₂ فعلی ' + nf(cur.v.pco2, 1) + ' ' + (inW ? 'در محدودهٔ جبران متناسب است.' : (cur.v.pco2 > whi ? 'بالاتر از محدوده است → اسیدوز تنفسی هم‌زمان/خستگی تهویه مطرح است.' : 'پایین‌تر از محدوده است → آلکالوز تنفسی هم‌زمان مطرح است.'));
+          }
+          var acidLtr = 'ΔHCO₃⁻ = ' + nf(cur.v.hco3, 1) + ' − ' + nf(prev.v.hco3, 1) + ' = ' + sgn(dH, 1) + ' mmol/L\n' +
+            'ΔPaCO₂ = ' + sgn(dP, 1) + ' mmHg  ·  expected acute ΔHCO₃⁻ ' + sgn(expAcH, 1) + '  ·  chronic ' + sgn(expChH, 1) + '\n' +
+            'AG/AGc (current) = ' + (curAgUse === null ? 'not computed (Na⁺/Cl⁻ missing)' : nf(curAgUse, 1) + ' > refAG ' + nf(refAG, 0) + ' ? ' + (curAgKind === 'high' ? 'yes → HAGMA' : 'no → NAGMA'));
+          ev.push(mk(prevMetAcid ? 'danger' : 'danger', acidTitle + acidKindFa, prevMetAcid ? 'Worsening metabolic acidosis' : 'New metabolic acidosis', acidLtr, acidBody));
+          headlineFa.push((prevMetAcid ? 'بدترشدن اسیدوز متابولیک' : 'اسیدوز متابولیک جدید') + (curAgKind === 'high' ? ' (HAGMA)' : ''));
+        }
+
+        /* ---- new metabolic alkalosis ---- */
+        var unexplainedHigh = false;
+        if (dH >= 2) {
+          if (rising) unexplainedHigh = dH > expChH + 2.5;
+          else unexplainedHigh = dH >= 2.5;
+        }
+        if (falling && dH >= 2 && dH <= expAcH + 2.5) unexplainedHigh = false;
+        var newMetAlk = false;
+        if (unexplainedHigh && !recoveringMetAcid && (curMetAlk || (cur.v.hco3 !== null && cur.v.hco3 > 26) || dH >= 2.5)) newMetAlk = true;
+        if (curMetAlk && !prevMetAlk && dH >= 2 && !recoveringMetAcid) newMetAlk = true;
+        if (prevMetAlk && dH >= 2 && !recoveringMetAcid) newMetAlk = true;
+        if (newMetAlk) {
+          meta.newMetAlk = true; meta.worse += 1;
+          var alkTitle = prevMetAlk ? 'بدترشدن آلکالوز متابولیک قبلی' : 'آلکالوز متابولیک جدید';
+          var alkBody = 'HCO₃⁻ از ' + nf(prev.v.hco3, 1) + ' به ' + nf(cur.v.hco3, 1) + ' تغییر کرده (Δ ' + sgn(dH, 1) + ' mmol/L)؛ این افزایش بیش از آن است که با تغییر PaCO₂ (جبران/اختلال تنفسی هم‌زمان) توضیح داده شود، بنابراین آلکالوز متابولیک ' + (prevMetAlk ? 'بدترشده' : 'جدید') + ' مطرح است. ';
+          if (rising) alkBody += 'PaCO₂ نیز ' + sgn(dP, 1) + ' افزایش یافته (ΔHCO₃⁻ مزمن مورد انتظار برای این ΔPaCO₂ = ' + sgn(expChH, 1) + ') ← می‌تواند اسیدوز تنفسی هم‌زمان با آلکالوز متابولیک (اختلال مختلط) باشد. ';
+          else if (falling) alkBody += 'PaCO₂ کاهش یافته؛ افزایش HCO₃⁻ خلاف جهت جبران تنفسی است و آلکالوز متابولیک هم‌زمان/اولیه را مطرح می‌کند. ';
+          if (cur.v.pco2 !== null && cur.v.hco3 !== null) {
+            var malMid = 40 + 0.7 * (cur.v.hco3 - 24), malLo = malMid - tol, malHi = malMid + tol;
+            var inMal = cur.v.pco2 >= malLo && cur.v.pco2 <= malHi;
+            alkBody += 'جبران تنفسی مورد انتظار آلکالوز متابولیک: PaCO₂ = 40 + 0.7 × (' + nf(cur.v.hco3, 1) + ' − 24) = ' + nf(malMid, 1) + ' ± ' + tol + ' → ' + nf(malLo, 1) + '–' + nf(malHi, 1) + '؛ PaCO₂ فعلی ' + nf(cur.v.pco2, 1) + (inMal ? ' در محدودهٔ جبران متناسب است.' : (cur.v.pco2 > malHi ? ' بالاتر است → اسیدوز تنفسی هم‌زمان مطرح است.' : ' پایین‌تر است → آلکالوز تنفسی هم‌زمان مطرح است.'));
+          }
+          ev.push(mk('warn', alkTitle, prevMetAlk ? 'Worsening metabolic alkalosis' : 'New metabolic alkalosis',
+            'ΔHCO₃⁻ = ' + nf(cur.v.hco3, 1) + ' − ' + nf(prev.v.hco3, 1) + ' = ' + sgn(dH, 1) + ' mmol/L\n' +
+            'Expected chronic ΔHCO₃⁻ for ΔPaCO₂ = ' + sgn(expChH, 1) + '\n' +
+            'Expected PaCO₂ for metabolic alkalosis = 40 + 0.7 × (HCO₃⁻ − 24) ± ' + tol + ' = ' + nf(40 + 0.7 * (cur.v.hco3 - 24), 1) + ' ± ' + tol,
+            alkBody));
+          headlineFa.push(alkTitle);
+        }
+
+        /* ---- respiratory trends ---- */
+        var respWorseThisPair = false, respBetterThisPair = false;
+        function addRespWorse(sev, titleFa, term, ltr, bodyFa) { ev.push(mk(sev, titleFa, term, ltr, bodyFa)); if (!meta.respWorse) { meta.respWorse = true; meta.worse += 1; } headlineFa.push(titleFa); }
+        function addRespBetter(titleFa, term, ltr, bodyFa) { ev.push(mk('ok', titleFa, term, ltr, bodyFa)); if (!meta.respBetter) { meta.respBetter = true; meta.better += 1; } headlineFa.push(titleFa); }
+
+        var pHlow = cur.v.pH < 7.35, pHhigh = cur.v.pH > 7.45;
+        if (rising) {
+          if (dPH <= -0.02 || pHlow) {
+            if (prevChronicRA) {
+              if (dH <= expAcH + 2.5) {
+                meta.acocAcid = true;
+                addRespWorse(pHlow ? 'danger' : 'warn', 'اسیدوز تنفسی حاد روی مزمن', 'Acute-on-chronic respiratory acidosis',
+                  'prev (chronic) HCO₃⁻ ' + nf(prev.v.hco3, 1) + '  →  cur HCO₃⁻ ' + nf(cur.v.hco3, 1) + '  (Δ ' + sgn(dH, 1) + ')\n' +
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + ' mmHg  →  expected acute ΔHCO₃⁻ = +0.10 × ' + nf(dP, 1) + ' = ' + sgn(expAcH, 1) + '  ·  chronic = +0.35 × ' + nf(dP, 1) + ' = ' + sgn(expChH, 1) + '\n' +
+                  'predicted pH change: acute ' + sgn(-0.008 * dP, 2) + '  ·  chronic ' + sgn(-0.003 * dP, 2) + '   (actual ΔpH ' + sgn(dPH, 2) + ')',
+                  'پایهٔ نمونه قبلی اسیدوز تنفسی مزمن با HCO₃⁻ جبران‌شدهٔ ' + nf(prev.v.hco3, 1) + ' بود. PaCO₂ ' + sgn(dP, 1) + ' mmHg افزایش یافته و pH ' + sgn(dPH, 2) + ' کاهش یافته است. ΔHCO₃⁻ (' + sgn(dH, 1) + ') در محدودهٔ جبران حاد مورد انتظار (+0.10 × ΔPaCO₂ = ' + sgn(expAcH, 1) + ') است، یعنی تشدید حاد روی زمینهٔ مزمن. HCO₃⁻ فعلی (' + nf(cur.v.hco3, 1) + ') در محدودهٔ جبران مزمن جدید (' + sgn(expChH, 1) + ') بالا نرفته؛ بنابراین به‌تنهایی شواهد آلکالوز متابولیک نیست.');
+              } else if (dH <= expChH + 2.5) {
+                meta.acocAcid = true;
+                addRespWorse('warn', 'تشدید اسیدوز تنفسی روی زمینهٔ مزمن (حاد روی مزمن / تحت حاد)', 'Acute-on-chronic (or subacute) respiratory acidosis on a chronic baseline',
+                  'prev (chronic) HCO₃⁻ ' + nf(prev.v.hco3, 1) + '  →  cur HCO₃⁻ ' + nf(cur.v.hco3, 1) + '  (Δ ' + sgn(dH, 1) + ')\n' +
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  →  acute expected ΔHCO₃⁻ ' + sgn(expAcH, 1) + '  ·  chronic expected ' + sgn(expChH, 1),
+                  'PaCO₂ ' + sgn(dP, 1) + ' افزایش و pH ' + sgn(dPH, 2) + ' کاهش یافته است. ΔHCO₃⁻ از سقف جبران حاد بیشتر ولی در محدودهٔ جبران مزمن است؛ این الگو با تشدید حاد روی زمینهٔ مزمن یا بدترشدن تدریجی/چندروزه سازگار است و به‌تنهایی آلکالوز متابولیک جدید را اثبات نمی‌کند (چون HCO₃⁻ از جبران مزمن مورد انتظار برای ΔPaCO₂ فراتر نرفته).');
+              } else {
+                newMetAlk = true;
+                if (!meta.newMetAlk) { meta.newMetAlk = true; meta.worse += 1; }
+                mixedPushed = true;
+                ev.push(mk('danger', 'تشدید اسیدوز تنفسی + آلکالوز متابولیک هم‌زمان (مختلط)', 'Mixed: worsening respiratory acidosis + metabolic alkalosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ = ' + sgn(dH, 1) + '  >  chronic expected ' + sgn(expChH, 1) + ' + 2.5',
+                  'PaCO₂ و HCO₃⁻ هر دو افزایش یافته‌اند و افزایش HCO₃⁻ از سقف جبران مزمن مورد انتظار برای ΔPaCO₂ بیشتر است؛ این الگو با تشدید اسیدوز تنفسی روی زمینهٔ مزمن همراه با آلکالوز متابولیک هم‌زمان (یا HCO₃⁻ پایهٔ بالاتر) سازگار است — تخمینی و نیازمند بررسی بالینی/الکترولیت‌ها.'));
+                meta.mixed = true;
+                headlineFa.push('اختلال مختلط: تشدید اسیدوز تنفسی + آلکالوز متابولیک');
+              }
+            } else if (prevAcuteRA) {
+              if (dH <= expAcH + 2.5) {
+                addRespWorse(pHlow ? 'danger' : 'warn', 'بدترشدن اسیدوز تنفسی حاد', 'Worsening acute respiratory acidosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ = ' + sgn(dH, 1) + '  ·  expected acute ΔHCO₃⁻ ' + sgn(expAcH, 1),
+                  'PaCO₂ ' + sgn(dP, 1) + ' افزایش و pH ' + sgn(dPH, 2) + ' کاهش یافته و ΔHCO₃⁻ نزدیک جبران حاد مورد انتظار است ← بدترشدن اسیدوز تنفسی حاد (یا تشدید الگوی قبلی). علت هیپوونتیلاسیون/تشدید را با بالین بررسی کن.');
+              } else if (dH <= expChH + 2.5) {
+                addRespWorse('warn', 'بدترشدن اسیدوز تنفسی (حاد/مزمن یا حاد روی مزمن نامشخص)', 'Worsening respiratory acidosis — acute vs chronic (or acute-on-chronic) uncertain',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ = ' + sgn(dH, 1) + '  ·  acute expected ' + sgn(expAcH, 1) + '  ·  chronic expected ' + sgn(expChH, 1),
+                  'PaCO₂ افزایش و pH کاهش یافته است؛ ΔHCO₃⁻ بیش از سقف جبران حاد ولی در محدودهٔ جبران مزمن است. با داده‌های این جفت نمی‌توان با قطعیت بین اسیدوز تنفسی حاد، مزمن یا حاد روی مزمن تفکیک کرد؛ بالین و روند را بسنج.');
+              } else {
+                if (!meta.newMetAlk) { meta.newMetAlk = true; meta.worse += 1; }
+                meta.mixed = true; mixedPushed = true;
+                ev.push(mk('danger', 'اختلال مختلط: اسیدوز تنفسی بدترشونده + آلکالوز متابولیک', 'Mixed: worsening respiratory acidosis + metabolic alkalosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ = ' + sgn(dH, 1) + '  >  chronic expected ' + sgn(expChH, 1) + ' + 2.5',
+                  'افزایش HCO₃⁻ از سقف جبران مزمن مورد انتظار برای این ΔPaCO₂ بیشتر است؛ اسیدوز تنفسی بدترشونده همراه با آلکالوز متابولیک هم‌زمان مطرح است (تخمینی).'));
+                headlineFa.push('اختلال مختلط: اسیدوز تنفسی بدترشونده + آلکالوز متابولیک');
+              }
+            } else {
+              /* previous did not have respiratory acidosis */
+              if (dH <= expAcH + 2.5) {
+                addRespWorse(pHlow ? 'danger' : 'warn', 'اسیدوز تنفسی حاد جدید', 'New acute respiratory acidosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔpH ' + sgn(dPH, 2) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1) + '  ·  expected acute ΔHCO₃⁻ ' + sgn(expAcH, 1),
+                  'PaCO₂ ' + sgn(dP, 1) + ' افزایش و pH ' + sgn(dPH, 2) + ' کاهش یافته است؛ افزایش HCO₃⁻ (' + sgn(dH, 1) + ') نزدیک جبران حاد مورد انتظار (+0.10 × ΔPaCO₂ = ' + sgn(expAcH, 1) + ') است ← اسیدوز تنفسی حاد جدید یا بدترشونده. علت (تهویه ناکافی، اپیوئید/آرام‌بخش، بیماری راه هوایی/ریه، ضعف عصبی‌عضلانی) را بررسی کن.');
+              } else if (dH <= expChH + 2.5) {
+                addRespWorse(pHlow ? 'danger' : 'warn', 'اسیدوز تنفسی مزمن (یا حاد روی زمینهٔ مزمن)', 'Chronic respiratory acidosis (or acute-on-chronic)',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ = ' + sgn(dH, 1) + '  ·  chronic expected ΔHCO₃⁻ ' + sgn(expChH, 1) + '  ·  acute expected ' + sgn(expAcH, 1),
+                  'PaCO₂ ' + sgn(dP, 1) + ' افزایش و pH ' + sgn(dPH, 2) + ' کاهش یافته است. ΔHCO₃⁻ بیش از سقف جبران حاد است و به جبران مزمن نزدیک‌تر است ← اسیدوز تنفسی مزمن (توسعه‌یافته در چند روز) یا حاد روی زمینهٔ مزمن مطرح است؛ جبران کلیوی 3–5 روز زمان می‌برد، پس این الگو با تشدید حاد روی پایهٔ نرمال به‌تنهایی توضیح داده نمی‌شود.');
+              } else {
+                if (!meta.newMetAlk) { meta.newMetAlk = true; meta.worse += 1; }
+                meta.mixed = true; mixedPushed = true;
+                ev.push(mk('danger', 'اختلال مختلط جدید: اسیدوز تنفسی + آلکالوز متابولیک', 'New mixed disorder: respiratory acidosis + metabolic alkalosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ = ' + sgn(dH, 1) + '  >  chronic expected ' + sgn(expChH, 1) + ' + 2.5',
+                  'PaCO₂ و HCO₃⁻ هر دو افزایش یافته‌اند و افزایش HCO₃⁻ از حداکثر جبران مزمن مورد انتظار برای این ΔPaCO₂ بیشتر است ← اسیدوز تنفسی همراه با آلکالوز متابولیک هم‌زمان (مختلط) مطرح است؛ با بالین، الکترولیت‌ها و داروها بسنج.'));
+                headlineFa.push('اختلال مختلط: اسیدوز تنفسی + آلکالوز متابولیک');
+              }
+            }
+          } else {
+            ev.push(mk('info', 'افزایش PaCO₂ بدون بدترشدن معنادار pH', 'Rising PaCO₂ without pH deterioration',
+              'ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔpH ' + sgn(dPH, 2) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+              'PaCO₂ افزایش یافته ولی pH بدتر نشده است؛ این الگو می‌تواند پاسخ جبرانی/تطبیقی باشد (مثلاً افزایش PaCO₂ به‌دنبال افزایش HCO₃⁻ در بهبود اسیدوز متابولیک، یا بیماری مزمن با جبران کلیوی) و به‌تنهایی اسیدوز تنفسی حاد جدید نیست. با بالین و pH تطبیق بده.'));
+          }
+        } else if (falling) {
+          var hadRespDisorder = !!(Pf.respAcid || Pf.respAlk);
+          if (prevChronicRAlk) {
+            if (dH <= expAcH + 2.5 && dH >= expChH - 2.5) {
+              meta.acocAlk = true;
+              ev.push(mk('warn', 'آلکالوز تنفسی حاد روی مزمن', 'Acute-on-chronic respiratory alkalosis',
+                'prev (chronic) HCO₃⁻ ' + nf(prev.v.hco3, 1) + '  →  cur HCO₃⁻ ' + nf(cur.v.hco3, 1) + '  (Δ ' + sgn(dH, 1) + ')\n' +
+                'ΔPaCO₂ = ' + sgn(dP, 1) + '  →  expected acute ΔHCO₃⁻ = −0.20 × ' + nf(Math.abs(dP), 1) + ' = ' + sgn(expAcH, 1) + '  ·  chronic −0.45 × = ' + sgn(expChH, 1),
+                'پایهٔ نمونه قبلی آلکالوز تنفسی مزمن با HCO₃⁻ پایین (' + nf(prev.v.hco3, 1) + ') بود. PaCO₂ ' + sgn(dP, 1) + ' بیشتر کاهش یافته و pH ' + sgn(dPH, 2) + ' افزایش یافته است؛ ΔHCO₃⁻ (' + sgn(dH, 1) + ') در محدودهٔ جبران حاد/حدواسط است ← تشدید حاد هایپرونتیلاسیون روی آلکالوز تنفسی مزمن، نه جبران جدید کلیوی.'));
+              headlineFa.push('آلکالوز تنفسی حاد روی مزمن');
+            } else if (dH < expChH - 2.5) {
+              /* unexplained low fall → handled as newMetAcid; also note respiratory alkalosis worsening */
+              if (curRespAlk) ev.push(mk('warn', 'آلکالوز تنفسی بدترشونده (مزمن) با اسیدوز متابولیک هم‌زمان', 'Worsening respiratory alkalosis + metabolic acidosis', 'ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1), 'کاهش PaCO₂ فراتر از جبران مزمن مورد انتظار با کاهش بیشتر HCO₃⁻ همراه است؛ اسیدوز متابولیک هم‌زمان مطرح است.'));
+            } else {
+              addRespBetter('بهبود/رفع آلکالوز تنفسی مزمن قبلی', 'Improvement/resolution of previous chronic respiratory alkalosis',
+                'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔpH ' + sgn(dPH, 2) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+                'PaCO₂ افزایش و pH کاهش یافته (بازگشت به سمت نرمال) ← بهبود/رفع آلکالوز تنفسی مزمن قبلی. HCO₃⁻ کلیوی به‌تدریج (2–3 روز) اصلاح می‌شود.');
+            }
+          } else if (prevChronicRA || prevAcuteRA) {
+            addRespBetter('بهبود/رفع اسیدوز تنفسی قبلی', 'Improvement/resolution of previous respiratory acidosis',
+              'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔpH ' + sgn(dPH, 2) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+              'PaCO₂ ' + sgn(dP, 1) + ' کاهش و pH ' + sgn(dPH, 2) + ' افزایش یافته است ← بهبود تهویه/اسیدوز تنفسی قبلی. ' + (cur.v.hco3 > 26 ? 'HCO₃⁻ هنوز بالا (' + nf(cur.v.hco3, 1) + ') است؛ چون کلیه‌ها HCO₃⁻ را به‌تدریج (3–5 روز) تخلیه می‌کنند، این HCO₃⁻ بالا می‌تواند بازماندهٔ جبران کلیوی قبلی (post-hypercapnic) باشد و به‌تنهایی آلکالوز متابولیک جدید نیست؛ pH بالا (' + nf(cur.v.pH, 2) + ') و آلکالمی را برای تهویه بیش‌ازحد/آلکالوز متابولیک بررسی کن.' : 'HCO₃⁻ فعلی ' + nf(cur.v.hco3, 1) + '.'));
+            if (curRespAlk && cur.v.pco2 <= 35 && pHhigh) {
+              ev.push(mk('warn', 'آلکالوز تنفسی/آلکالمی پس از اصلاح هیپرکاپنی', 'Post-hypercapnic alkalemia / respiratory alkalosis', 'current pH ' + nf(cur.v.pH, 2) + '  ·  PaCO₂ ' + nf(cur.v.pco2, 1), 'پس از کاهش PaCO₂، pH بالاتر از محدودهٔ نرمال است؛ می‌تواند ناشی از تهویهٔ بیش‌ازحد یا تخلیهٔ کند HCO₃⁻ کلیوی (post-hypercapnic) باشد — با بالین و pH سریال بررسی کن.'));
+            }
+          } else {
+            /* previous did not have a respiratory acidosis → falling PCO2 may be new respiratory alkalosis */
+            if (cur.v.pH > 7.45 || curRespAlk) {
+              var fitAcAlk = Math.abs(dH - expAcH) <= 2.5;
+              var fitChAlk = Math.abs(dH - expChH) <= 2.5;
+              var alkSev = pHhigh ? 'warn' : 'info';
+              if (prevAcuteRAlk) {
+                ev.push(mk('warn', 'بدترشدن آلکالوز تنفسی حاد', 'Worsening acute respiratory alkalosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔpH ' + sgn(dPH, 2) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+                  'PaCO₂ بیشتر کاهش یافته و pH ' + sgn(dPH, 2) + ' افزایش یافته است ← بدترشدن آلکالوز تنفسی حاد (درد، هیپوکسی، سپسیس، سالیسیلات، اضطراب، تهویهٔ بیش‌ازحد).'));
+                headlineFa.push('بدترشدن آلکالوز تنفسی حاد');
+              } else if (fitChAlk && !fitAcAlk) {
+                ev.push(mk(alkSev, 'آلکالوز تنفسی مزمن', 'Chronic respiratory alkalosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1) + '  ≈  chronic expected −0.45 × ' + nf(Math.abs(dP), 1) + ' = ' + sgn(expChH, 1),
+                  'PaCO₂ ' + sgn(dP, 1) + ' کاهش و pH ' + sgn(dPH, 2) + ' افزایش یافته و کاهش HCO₃⁻ به جبران کلیوی مزمن (3–5 روز؛ حدود 4–5 به ازای هر 10 mmHg) نزدیک است ← آلکالوز تنفسی مزمن. علل مزمن (بارداری، بیماری کبدی، ارتفاعات، محرک‌های تنفسی) را با بالین بسنج.'));
+                headlineFa.push('آلکالوز تنفسی مزمن');
+              } else if (fitAcAlk && !fitChAlk) {
+                ev.push(mk(alkSev, 'آلکالوز تنفسی حاد', 'Acute respiratory alkalosis',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1) + '  ≈  acute expected −0.20 × ' + nf(Math.abs(dP), 1) + ' = ' + sgn(expAcH, 1),
+                  'PaCO₂ ' + sgn(dP, 1) + ' کاهش و pH ' + sgn(dPH, 2) + ' افزایش یافته و کاهش HCO₃⁻ نزدیک جبران حاد (حدود 2 به ازای هر 10 mmHg) است ← آلکالوز تنفسی حاد (درد، اضطراب، هیپوکسمی، آمبولی ریه، سپسیس، تب، سالیسیلات، تهویهٔ بیش‌ازحد).'));
+                headlineFa.push('آلکالوز تنفسی حاد');
+              } else {
+                ev.push(mk(alkSev, 'آلکالوز تنفسی (حاد/مزمن نامشخص)', 'Respiratory alkalosis — acute vs chronic uncertain',
+                  'ΔPaCO₂ = ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1) + '  ·  acute expected ' + sgn(expAcH, 1) + '  ·  chronic expected ' + sgn(expChH, 1),
+                  'PaCO₂ ' + sgn(dP, 1) + ' کاهش و pH ' + sgn(dPH, 2) + ' افزایش یافته است ← آلکالوز تنفسی؛ ΔHCO₃⁻ بین پیش‌بینی حاد و مزمن است، بنابراین تفکیک حاد/مزمن از این جفت قطعی نیست.'));
+                headlineFa.push('آلکالوز تنفسی');
+              }
+            } else if (hadRespDisorder) {
+              ev.push(mk('info', 'کاهش PaCO₂ با اسید–باز تقریباً پایدار', 'Falling PaCO₂ without acid–base change', 'ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔpH ' + sgn(dPH, 2), 'PaCO₂ کاهش یافته ولی pH تغییر معناداری ندارد؛ با بالین و روند تطبیق بده.'));
+            }
+          }
+        } else {
+          /* |ΔPaCO₂| < 3 mmHg: changes are metabolic unless significant opposite-direction pattern */
+          if (curRespAcid && !Pf.respAcid) {
+            ev.push(mk('info', 'الگوی فعلی سازگار با اسیدوز تنفسی (بدون تغییر معنادار PaCO₂)', 'Current pattern suggests respiratory acidosis (PaCO₂ unchanged)', 'ΔPaCO₂ ' + sgn(dP, 1) + '  ·  pH ' + nf(cur.v.pH, 2) + '  ·  PaCO₂ ' + nf(cur.v.pco2, 1), 'PaCO₂ نسبت به نمونه قبلی تغییر معناداری ندارد ولی الگوی فعلی اسیدوز تنفسی را نشان می‌دهد؛ ممکن است اختلال تنفسی از قبل موجود بوده و در نمونهٔ قبلی پوشیده/جبران‌شده بوده یا تفسیر نمونهٔ قبلی متفاوت بوده باشد.'));
+          }
+        }
+
+        /* ---- improvement / resolution of previous metabolic disorder ---- */
+        if (prevMetAcid && !newMetAcid) {
+          var improvedAcid = (dH >= 2 && dPH >= 0.02) || (!curMetAcid && cur.v.hco3 >= 22 && cur.v.pH >= 7.35);
+          if (improvedAcid) {
+            var resolvedM = (!curMetAcid || (cur.v.hco3 >= 22 && cur.v.pH >= 7.35));
+            var metBody = 'pH از ' + nf(prev.v.pH, 2) + ' به ' + nf(cur.v.pH, 2) + ' و HCO₃⁻ از ' + nf(prev.v.hco3, 1) + ' به ' + nf(cur.v.hco3, 1) + ' تغییر کرده (Δ ' + sgn(dH, 1) + ')';
+            if (prev.agc !== null && cur.agc !== null) {
+              var dAgc = cur.agc - prev.agc;
+              metBody += '؛ AGc از ' + nf(prev.agc, 1) + ' به ' + nf(cur.agc, 1) + ' تغییر کرده (Δ ' + sgn(dAgc, 1) + (dAgc <= -2 ? ' → بسته‌شدن آنیون گپ، سازگار با پاک‌شدن اسید' : (dAgc >= 2 ? ' → بازشدن/افزایش آنیون گپ' : ' → تقریباً پایدار')) + ')';
+            }
+            if (prev.v.lactate !== null && cur.v.lactate !== null) metBody += '؛ لاکتات ' + nf(prev.v.lactate, 1) + ' → ' + nf(cur.v.lactate, 1);
+            metBody += '. ' + (resolvedM ? 'اسیدوز متابولیک قبلی جبران/رفع شده است (با بالین و تکرار آزمایش تأیید کن).' : 'اسیدوز متابولیک قبلی در حال بهبود است ولی هنوز کاملاً جبران نشده (HCO₃⁻ فعلی ' + nf(cur.v.hco3, 1) + ').');
+            ev.push(mk('ok', resolvedM ? 'بهبود/رفع اسیدوز متابولیک قبلی' : 'بهبود اسیدوز متابولیک قبلی', resolvedM ? 'Resolution/improvement of previous metabolic acidosis' : 'Improving metabolic acidosis',
+              'ΔpH ' + sgn(dPH, 2) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1) + '  ·  AGc: ' + (prev.agc !== null && cur.agc !== null ? nf(prev.agc, 1) + ' → ' + nf(cur.agc, 1) : 'n/a'), metBody));
+            if (!meta.metBetter) { meta.metBetter = true; meta.better += 1; }
+            headlineFa.push(resolvedM ? 'بهبود/رفع اسیدوز متابولیک قبلی' : 'بهبود اسیدوز متابولیک قبلی');
+          }
+        }
+        if (prevMetAlk && !newMetAlk && !newMetAcid) {
+          if (dH <= -2 && dPH <= -0.02) {
+            var resolvedAlk = (!curMetAlk && cur.v.hco3 <= 26 && cur.v.pH <= 7.45);
+            ev.push(mk('ok', resolvedAlk ? 'بهبود/رفع آلکالوز متابولیک قبلی' : 'بهبود آلکالوز متابولیک قبلی', resolvedAlk ? 'Resolution/improvement of previous metabolic alkalosis' : 'Improving metabolic alkalosis',
+              'ΔpH ' + sgn(dPH, 2) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+              'pH از ' + nf(prev.v.pH, 2) + ' به ' + nf(cur.v.pH, 2) + ' و HCO₃⁻ از ' + nf(prev.v.hco3, 1) + ' به ' + nf(cur.v.hco3, 1) + ' کاهش یافته است ← آلکالوز متابولیک قبلی ' + (resolvedAlk ? 'جبران/رفع شده' : 'در حال بهبود (هنوز کاملاً جبران نشده)') + '.'));
+            if (!meta.metBetter) { meta.metBetter = true; meta.better += 1; }
+            headlineFa.push('بهبود آلکالوز متابولیک قبلی');
+          }
+        }
+        /* resolution when previous had disorder and current normal without meeting delta thresholds above */
+        if (prevMetAcid && !curMetAcid && !newMetAcid && cur.v.hco3 >= 22 && cur.v.pH >= 7.35 && !meta.metBetter) {
+          ev.push(mk('ok', 'رفع اسیدوز متابولیک قبلی', 'Resolution of previous metabolic acidosis', 'pH ' + nf(prev.v.pH, 2) + ' → ' + nf(cur.v.pH, 2) + '  ·  HCO₃⁻ ' + nf(prev.v.hco3, 1) + ' → ' + nf(cur.v.hco3, 1),
+            'نمونهٔ فعلی دیگر الگوی اسیدوز متابولیک ندارد و pH/HCO₃⁻ به محدودهٔ نرمال برگشته‌اند؛ با بالین تأیید کن.'));
+          meta.metBetter = true; meta.better += 1;
+          headlineFa.push('رفع اسیدوز متابولیک قبلی');
+        }
+
+        /* ---- possible new mixed disorder ---- */
+        var curActiveCount = (Cf.metAcid ? 1 : 0) + (curMetAlk ? 1 : 0) + (Cf.respAcid ? 1 : 0) + (Cf.respAlk ? 1 : 0);
+        var prevActiveCount = (Pf.metAcid ? 1 : 0) + (prevMetAlk ? 1 : 0) + (Pf.respAcid ? 1 : 0) + (Pf.respAlk ? 1 : 0);
+        var mixedNow = false;
+        if (curActiveCount >= 2 && curActiveCount > prevActiveCount) mixedNow = true;
+        if (rising && dH <= -2.5 && !newMetAcid) mixedNow = true;      /* PCO2 up + HCO3 down */
+        if (falling && dH >= 2.5 && !newMetAlk && !recoveringMetAcid) mixedNow = true; /* PCO2 down + HCO3 up */
+        if (newMetAcid && curRespAlk) mixedNow = true;
+        if (newMetAlk && curRespAcid && rising) mixedNow = true;
+        if (newMetAcid && curRespAcid && (rising || dP >= 0) && dPH <= -0.02 && !(prevChronicRA && !meta.acocAcid)) { /* mixed resp+met acidosis */ if (!(meta.acocAcid)) mixedNow = true; }
+
+        if (newMetAcid && curRespAlk) {
+          mixedNow = true; mixedPushed = true;
+          ev.push(mk('danger', 'اسیدوز متابولیک جدید + آلکالوز تنفسی (مختلط)', 'New mixed disorder: metabolic acidosis + respiratory alkalosis',
+            'ΔHCO₃⁻ ' + sgn(dH, 1) + '  ·  ΔPaCO₂ ' + sgn(dP, 1) + '  ·  HCO₃⁻ ' + nf(cur.v.hco3, 1) + '  ·  PaCO₂ ' + nf(cur.v.pco2, 1),
+            'کاهش HCO₃⁻ همراه با کاهش PaCO₂ و الگوی آلکالوز تنفسی دیده می‌شود؛ افزایش PaCO₂ جبرانی متناسب نیست یا تهویه بیش از حد است ← اسیدوز متابولیک + آلکالوز تنفسی (اختلال مختلط) مطرح است.'));
+          headlineFa.push('اختلال مختلط: اسیدوز متابولیک + آلکالوز تنفسی');
+        }
+        if (mixedNow) {
+          meta.mixed = true;
+          if (!mixedPushed) {
+            ev.push(mk('danger', 'اختلال مختلط جدید احتمالی', 'Possible new mixed acid–base disorder',
+              'previous flags: ' + prevActiveCount + '  →  current flags: ' + curActiveCount + '  ·  ΔpH ' + sgn(dPH, 2) + '  ·  ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+              'هم‌زمانی بیش از یک اختلال اسید–باز (یا تغییرات خلاف جهت و غیرقابل‌توضیح با جبران ساده) در نمونهٔ فعلی نسبت به قبلی دیده می‌شود؛ این برچسب تخمینی است و باید با بالین، داروها، الکترولیت‌ها و توکسین‌ها تأیید شود.'));
+            if (curMetAcid && curAgKind === 'high') {
+              ev.push(mk('info', 'تفکیک آنیون گپ در اختلال مختلط', 'Anion gap in mixed disorder',
+                'AG ' + (cur.agc !== null ? 'AGc ' + nf(cur.agc, 1) : 'raw AG ' + nf(cur.ag, 1)) + '  ·  refAG ' + nf(refAG, 0),
+                'افزایش آنیون گپ با جزء اسیدوز متابولیک High-AG سازگار است؛ Delta ratio فقط وقتی HCO₃⁻ پایین (<24) و AG بالا باشد معنی‌دار است و در زمینهٔ اسیدوز تنفسی مزمن با HCO₃⁻ پایهٔ بالا می‌تواند بالای کاذب باشد.'));
+            }
+            headlineFa.push('اختلال مختلط جدید احتمالی');
+          }
+        }
+        /* mixed via rising+falling handled else */
+        if (rising && dH <= -2.5 && newMetAcid && curRespAcid && !meta.acocAcid) {
+          ev.push(mk('danger', 'اسیدوز متابولیک جدید روی اسیدوز تنفسی (مختلط)', 'New mixed disorder: respiratory acidosis + metabolic acidosis',
+            'ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+            'PaCO₂ افزایش و HCO₃⁻ کاهش یافته‌اند (خلاف جهت جبران) ← اسیدوز تنفسی + اسیدوز متابولیک هم‌زمان (اختلال مختلط) مطرح است؛ علل (ایست قلبی، شوک سپتیک + نارسایی تنفسی، COPD + لاکتات بالا، تهویهٔ ناکافی) را بررسی کن.'));
+          headlineFa.push('اختلال مختلط: اسیدوز تنفسی + اسیدوز متابولیک');
+        }
+        if (falling && dH >= 2.5 && newMetAlk && curRespAlk) {
+          ev.push(mk('warn', 'اختلال مختلط: آلکالوز تنفسی + آلکالوز متابولیک', 'Mixed disorder: respiratory alkalosis + metabolic alkalosis',
+            'ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+            'PaCO₂ کاهش و HCO₃⁻ افزایش یافته‌اند (خلاف جهت جبران) ← آلکالوز تنفسی + آلکالوز متابولیک هم‌زمان مطرح است.'));
+          headlineFa.push('اختلال مختلط: آلکالوز تنفسی + آلکالوز متابولیک');
+        }
+
+        /* ---- overall status ---- */
+        function distNormal(pHv) { return pHv < 7.35 ? 7.35 - pHv : (pHv > 7.45 ? pHv - 7.45 : 0); }
+        var ddNorm = distNormal(cur.v.pH) - distNormal(prev.v.pH);
+        if (ddNorm >= 0.02) meta.worse += 1;
+        else if (ddNorm <= -0.02) meta.better += 1;
+        if (meta.worse === 0 && meta.better === 0 && meta.mixed) meta.worse += 1;
+        if (meta.worse > meta.better) status = 'worse';
+        else if (meta.better > meta.worse) status = 'better';
+        else if (meta.worse === meta.better && meta.worse > 0) status = meta.mixed ? 'worse' : 'stable';
+        else status = 'stable';
+      }
+    }
+
+    if (headlineFa.length === 0 && hasCore) {
+      if (!meaningful) headlineFa.push('بدون تغییر معنادار اسید–باز');
+      else headlineFa.push('تغییرات اسید–باز بدون الگوی تشخیصی مشخص');
+    }
+
+    /* ---------- charts for section 6/7 helper ---------- */
+    function chartByKey(k) { for (var i = 0; i < charts.length; i++) if (charts[i].key === k) return charts[i]; return null; }
+
+    /* ---------- build sections ---------- */
+    var SECTION_TITLES = [
+      'خلاصه کلی روند',
+      'جدول مقایسه نمونه قبلی و فعلی',
+      'سیر تحول اسید–باز',
+      'بدترشدن حاد یا بهبود',
+      'تحلیل جبران کلیوی',
+      'روند اکسیژناسیون و P/F ratio',
+      'روند آنیون‌گپ و لاکتات',
+      'تفسیر بالینی و محدودیت‌ها'
+    ];
+    var sections = SECTION_TITLES.map(function (t, i) { return { n: i + 1, titleFa: t, items: [] }; });
+    function add(secN, sev, titleFa, term, ltr, bodyFa) { sections[secN - 1].items.push(mk(sev, titleFa, term, ltr, bodyFa)); }
+
+    var statusWordFa = status === 'worse' ? 'بدتر' : status === 'better' ? 'بهبودیافته' : status === 'stable' ? 'بدون تغییر معنادار' : 'قابل قضاوت نیست (دادهٔ ناکافی)';
+    var statusWordEn = status === 'worse' ? 'WORSE' : status === 'better' ? 'IMPROVED' : status === 'stable' ? 'NO MEANINGFUL CHANGE' : 'INSUFFICIENT DATA';
+
+    /* ---------- Section 1: overall trend summary ---------- */
+    add(1, 'info', 'ترتیب مقایسه و نقش نمونه‌ها', 'Ordering & sample roles', orderLtr, orderNoteFa);
+    (function () {
+      var overallLines = [], any = false;
+      function ovRow(def) {
+        var a = def.get(base), b = def.get(cur);
+        var aOk = a !== null && a !== undefined && isFinite(a), bOk = b !== null && b !== undefined && isFinite(b);
+        if (!aOk && !bOk) return;
+        any = true;
+        if (aOk && bOk) {
+          var dt = b - a;
+          var dir = dirOf(def.key, dt);
+          var pct = (def.key !== 'pH' && a !== 0) ? ' (' + sgn((dt / Math.abs(a)) * 100, 1) + '%)' : '';
+          overallLines.push(def.label + ': ' + def.fmt(a) + ' \u2192 ' + def.fmt(b) + '  Δ ' + sgn(dt, def.dd) + pct + '  ' + dir);
+        } else if (!aOk && bOk) {
+          overallLines.push(def.label + ': \u2014 \u2192 ' + def.fmt(b) + '  (first sample missing)');
+        } else {
+          overallLines.push(def.label + ': ' + def.fmt(a) + ' \u2192 \u2014  (last sample missing)');
+        }
+      }
+      [ROW_DEFS[0], ROW_DEFS[1], ROW_DEFS[2], ROW_DEFS[3], ROW_DEFS[5], ROW_DEFS[9], ROW_DEFS[10], ROW_DEFS[11]].forEach(ovRow);
+      var scope = (base === cur) ? 'یک نمونه' : ('از اولین نمونهٔ سری (' + base.tag + ') تا آخرین نمونه (' + cur.tag + ')');
+      add(1, any ? 'info' : 'warn', 'روند کلی پارامترها ' + scope, 'Overall trend (first → last sample)', overallLines.join('\n'),
+        any ? ('این خطوط روند از اولین نمونهٔ سری تا نمونهٔ فعلی را نشان می‌دهند' + (n > 2 ? '؛ جدول بخش ۲ نمونهٔ قبلی را با فعلی مقایسه می‌کند.' : '.') + ' فلش‌ها بر اساس آستانه‌های تغییر معنادار هستند: pH 0.01 · PaCO₂ 2 mmHg · HCO₃⁻ 1 mmol/L · PaO₂ 5 mmHg · P/F 10 · Lactate 0.2 · AG/AGc 2 mmol/L.')
+        : 'برای رسم روند، مقادیر عددی معتبر در نمونه‌ها وارد کن.');
+    })();
+    if (hasCore) {
+      add(1, status === 'worse' ? 'danger' : status === 'better' ? 'ok' : status === 'insufficient' ? 'warn' : 'info',
+        'جهت کلی تغییر: ' + statusWordFa, 'Overall direction: ' + statusWordEn,
+        'status ' + statusWordEn + '  ·  pH ' + nf(prev.v.pH, 2) + ' → ' + nf(cur.v.pH, 2) + '  ·  PaCO₂ ' + nf(prev.v.pco2, 1) + ' → ' + nf(cur.v.pco2, 1) + '  ·  HCO₃⁻ ' + nf(prev.v.hco3, 1) + ' → ' + nf(cur.v.hco3, 1),
+        (status === 'worse' ? 'نمونهٔ فعلی در مقایسه با نمونهٔ قبلی بدتر است' : status === 'better' ? 'نمونهٔ فعلی در مقایسه با نمونهٔ قبلی بهبود یافته است' : 'تفاوت معناداری در جهت بدترشدن یا بهبود بین نمونهٔ قبلی و فعلی دیده نمی‌شود') +
+        '؛ الگوی شاخص: ' + (headlineFa.length ? headlineFa.join('؛ ') : 'بدون الگوی تشخیصی مشخص') + '. جزئیات در بخش‌های ۳ تا ۸ آمده است.');
+    } else {
+      add(1, 'warn', 'جهت کلی تغییر: ' + statusWordFa, 'Overall direction: ' + statusWordEn, 'previous and/or current sample is not valid for acid–base interpretation',
+        'یکی از دو نمونهٔ قبلی/فعلی برای تفسیر اسید–باز معتبر نیست؛ برای نتیجه‌گیری دربارهٔ بدترشدن یا بهبود، ورودی‌ها را کامل و اصلاح کن.');
+    }
+
+    /* ---------- Section 2: comparison table notes ---------- */
+    add(2, 'info', 'روش محاسبهٔ تغییرات', 'Quantitative change method',
+      'Δ = current − previous (signed)\n%Δ = ((current − previous) / |previous|) × 100\n%Δ not computed for pH (not clinically meaningful) or when previous = 0\nDirection thresholds: pH 0.01 · PaCO₂ 2 · HCO₃⁻ 1 · PaO₂ 5 · FiO₂ 0.02 · P/F 10 · Lactate 0.2 · AG 2 · AGc 2',
+      'جدول، نمونهٔ قبلی (' + prev.tag + ') را با نمونهٔ فعلی (' + cur.tag + ') مقایسه می‌کند' + (n > 2 ? '؛ روند همهٔ نمونه‌ها در نمودارهای زیر جدول آمده است.' : '.') +
+      ' تغییر مطلق با علامت (+/−) و درصد تغییر نسبت به مقدار قبلی محاسبه شده است؛ برای pH درصد تغییر معنی ندارد و — گذاشته شده. فلش → یعنی تغییر کوچک‌تر از آستانهٔ معنادار (نویز اندازه‌گیری). مقادیر واردنشده هرگز صفر فرض نشده‌اند؛ اگر یکی از دو نمونه مقدار نداشته باشد، ستون Δ «—» است.');
+    if (missingRowNotes.length) {
+      add(2, 'info', 'پارامترهای ناقص در جدول', 'Incomplete parameters in table', missingRowNotes.join('\n'),
+        'برای این پارامترها در یکی از دو نمونه مقدار معتبر وارد نشده است؛ تغییر محاسبه نشد و صفر جای مقدار قرار نگرفت. برای مقایسهٔ کامل، مقدار را در هر دو نمونه وارد کن.');
+    }
+    if (rows.some(function (r) { return r.key === 'pf' && r.note; }) || ordered.some(function (s) { return s.fio2Unit === 'percent'; })) {
+      var fioNotes = ordered.filter(function (s) { return s.fio2Note; }).map(function (s) { return '#' + (s.idx + 1) + ': ' + s.fio2Note; });
+      add(2, 'info', 'واحد FiO₂ و تفسیر آن', 'FiO₂ unit interpretation', fioNotes.join('\n'),
+        'FiO₂ هم به‌صورت کسر (0.21–1.0) و هم به‌صورت درصد (21–100) پذیرفته می‌شود؛ مقدار 21 تا 100 به‌عنوان درصد و 0.21 تا 1.0 به‌عنوان کسر تفسیر شد. مقادیر بین 1.0 و 21 (مثل 15) یا بیش از 100 نامعتبر هستند.');
+    }
+
+    /* ---------- Section 3: acid–base evolution ---------- */
+    if (!ev.length) {
+      add(3, 'info', 'سیر تحول اسید–باز', 'Acid–base evolution', '', 'دادهٔ کافی برای تحلیل سیر اسید–باز وارد نشده است.');
+    } else {
+      ev.forEach(function (e) { sections[2].items.push(e); });
+    }
+
+    /* ---------- Section 4: acute deterioration or improvement ---------- */
+    if (status === 'insufficient') {
+      add(4, 'warn', 'بدترشدن حاد یا بهبود: دادۀ کافی وجود ندارد', 'Acute deterioration vs improvement: insufficient data',
+        'status INSUFFICIENT DATA',
+        'امکان قضاوت دربارهٔ بدترشدن یا بهبود وجود ندارد؛ نمونهٔ قبلی و/یا فعلی از نظر pH، PaCO₂، HCO₃⁻ یا سازگاری Henderson–Hasselbalch معتبر نیست. ورودی‌ها را اصلاح و در صورت نیاز نمونهٔ جدید بگیر.');
+    } else if (status === 'stable') {
+      add(4, 'ok', 'بدون بدترشدن حاد یا بهبود معنادار', 'No significant acute deterioration or improvement',
+        'status STABLE  ·  ΔpH ' + sgn(dPH, 2) + '  ·  ΔPaCO₂ ' + sgn(dP, 1) + '  ·  ΔHCO₃⁻ ' + sgn(dH, 1),
+        'تغییرات pH، PaCO₂ و HCO₃⁻ در محدودهٔ نوسان/نویز یا بدون جهت بالینی معنادار است؛ بر اساس این دو نمونه نمی‌توان بدترشدن حاد یا بهبود را مطرح کرد. فاصلهٔ pH از محدودهٔ نرمال (7.35–7.45) نیز تغییر معناداری ندارد.');
+    } else if (status === 'worse') {
+      var wTitles = ev.filter(function (e) { return e.sev === 'danger' || e.sev === 'warn'; }).map(function (e) { return e.titleFa; });
+      add(4, 'danger', 'بدترشدن حاد نسبت به نمونهٔ قبلی', 'Acute deterioration vs previous ABG',
+        'status WORSE  ·  pH ' + nf(prev.v.pH, 2) + ' → ' + nf(cur.v.pH, 2) + ' (' + sgn(dPH, 2) + ')\nPaCO₂ ' + nf(prev.v.pco2, 1) + ' → ' + nf(cur.v.pco2, 1) + ' (' + sgn(dP, 1) + ')\nHCO₃⁻ ' + nf(prev.v.hco3, 1) + ' → ' + nf(cur.v.hco3, 1) + ' (' + sgn(dH, 1) + ')',
+        'نمونهٔ فعلی (' + cur.tag + ') در مقایسه با نمونهٔ قبلی (' + prev.tag + ') بدتر شده است؛ pH ' + (dPH < 0 ? 'کاهش' : 'افزایش') + ' یافته (' + sgn(dPH, 2) + ') و شاخص‌های اسید–باز از تعادل دورتر شده‌اند. یافته‌های شاخص: ' + (wTitles.length ? wTitles.join('؛ ') : headlineFa.join('؛ ')) + '. ارزیابی فوری بالینی، بررسی علت تشدید (تهویه، پرفیوژن، لاکتات، الکترولیت) و درمان زمینه لازم است..');
+    } else {
+      var bTitles = ev.filter(function (e) { return e.sev === 'ok'; }).map(function (e) { return e.titleFa; });
+      add(4, 'ok', 'بهبود نسبت به نمونهٔ قبلی', 'Improvement vs previous ABG',
+        'status IMPROVED  ·  pH ' + nf(prev.v.pH, 2) + ' → ' + nf(cur.v.pH, 2) + ' (' + sgn(dPH, 2) + ')\nPaCO₂ ' + nf(prev.v.pco2, 1) + ' → ' + nf(cur.v.pco2, 1) + ' (' + sgn(dP, 1) + ')\nHCO₃⁻ ' + nf(prev.v.hco3, 1) + ' → ' + nf(cur.v.hco3, 1) + ' (' + sgn(dH, 1) + ')',
+        'نمونهٔ فعلی (' + cur.tag + ') در مقایسه با نمونهٔ قبلی (' + prev.tag + ') بهبود یافته است؛ pH به محدودهٔ نرمال نزدیک‌تر شده (' + sgn(dPH, 2) + '). یافته‌های شاخص: ' + (bTitles.length ? bTitles.join('؛ ') : headlineFa.join('؛ ')) + '. بهبود یک عدد آزمایشگاهی جای ارزیابی بالینی و درمان علت زمینه را نمی‌گیرد؛ روند را ادامه بده..');
+    }
+
+    /* ---------- Section 5: renal compensation analysis ---------- */
+    (function () {
+      var prevRA = prev.interpOk ? (Pf.respAcid && Pf.respAcidPattern === 'chronic') : false;
+      var prevRAlk = prev.interpOk ? (Pf.respAlk && Pf.respAlkPattern === 'chronic') : false;
+      if (!hasCore) {
+        add(5, 'info', 'تحلیل جبران کلیوی', 'Renal compensation analysis', 'previous/current acid–base sample invalid → not analyzed',
+          'چون نمونهٔ قبلی یا فعلی برای تفسیر اسید–باز معتبر نیست، تحلیل جبران کلیوی (مقایسهٔ ΔHCO₃⁻ واقعی با جبران حاد/مزمن مورد انتظار) انجام نشد.');
+        return;
+      }
+      if (prevRA || prevRAlk) {
+        var isAcid = prevRA;
+        var eAc, eCh, label;
+        if (dP >= 3) {
+          eAc = 0.10 * dP; eCh = 0.35 * dP;
+          label = 'ΔPaCO₂ ' + sgn(dP, 1) + ' mmHg (rising) → acute expected ΔHCO₃⁻ = +0.10 × ' + nf(dP, 1) + ' = ' + sgn(eAc, 1) + '  ·  chronic = +0.35 × ' + nf(dP, 1) + ' = ' + sgn(eCh, 1);
+        } else if (dP <= -3) {
+          eAc = -0.20 * Math.abs(dP); eCh = -0.45 * Math.abs(dP);
+          label = 'ΔPaCO₂ ' + sgn(dP, 1) + ' mmHg (falling) → acute expected ΔHCO₃⁻ = −0.20 × ' + nf(Math.abs(dP), 1) + ' = ' + sgn(eAc, 1) + '  ·  chronic = −0.45 × ' + nf(Math.abs(dP), 1) + ' = ' + sgn(eCh, 1);
+        } else {
+          eAc = 0; eCh = 0;
+          label = 'ΔPaCO₂ ' + sgn(dP, 1) + ' mmHg (no meaningful change) → expected compensatory ΔHCO₃⁻ ≈ 0';
+        }
+        /* the formula above only valid for the matching direction; for acid baseline with falling PCO2 the same acute/chronic coefficients for the direction apply to any patient's buffering (kidneys may not have had time to degress) — keep general */
+        var ltr = 'Renal baseline (previous, ' + (isAcid ? 'chronic respiratory acidosis' : 'chronic respiratory alkalosis') + ') HCO₃⁻ = ' + nf(prev.v.hco3, 1) + ' mmol/L\n' +
+          'Current HCO₃⁻ = ' + nf(cur.v.hco3, 1) + '  →  actual ΔHCO₃⁻ = ' + sgn(dH, 1) + ' mmol/L\n' + label;
+        var body;
+        if (dP >= 3) {
+          if (dH <= eAc + 2.5) {
+            body = 'HCO₃⁻ قبلی (' + nf(prev.v.hco3, 1) + ') به‌عنوان خط پایهٔ جبران کلیوی در نظر گرفته شد. ΔHCO₃⁻ واقعی (' + sgn(dH, 1) + ') در محدودهٔ پاسخ حاد مورد انتظار (' + sgn(eAc, 1) + ') است؛ یعنی افزایش HCO₃⁻ فعلی (' + nf(cur.v.hco3, 1) + ') عمدتاً بازماندهٔ همان جبران کلیوی مزمن پایه است و جبران کلیوی جدید/آلکالوز متابولیک جداگانه نیست. جبران کلیوی برای PaCO₂ جدید به 3–5 روز نیاز دارد.';
+            add(5, 'info', 'جبران کلیوی مزمن پایه + تشدید حاد (بدون آلکالوز متابولیک جدید)', 'Chronic renal compensation baseline + acute change', ltr, body);
+          } else if (dH <= eCh + 2.5) {
+            body = 'ΔHCO₃⁻ واقعی (' + sgn(dH, 1) + ') از پاسخ حاد بیشتر ولی از سقف جبران مزمن جدید (' + sgn(eCh, 1) + ') فراتر نرفته است. این می‌تواند افزایش تدریجی جبران کلیوی در طی چند روز یا تشدید حاد روی زمینهٔ مزمن باشد؛ برای اثبات «آلکالوز متابولیک جدید» کافی نیست (HCO₃⁻ از جبران مزمن مورد انتظار بیشتر نشده). اگر pH بالاتر از انتظار یا کلرید/پتاسیم پایین است، آلکالوز متابولیک هم‌زمان را با بالین بررسی کن.';
+            add(5, 'warn', 'افزایش HCO₃⁻ بیش از سقف جبران حاد اما در محدودهٔ جبران مزمن', 'ΔHCO₃⁻ above acute but within chronic expected compensation', ltr, body);
+          } else {
+            body = 'ΔHCO₃⁻ واقعی (' + sgn(dH, 1) + ') از سقف جبران مزمن مورد انتظار برای ΔPaCO₂ (' + sgn(eCh, 1) + ' + 2.5 = ' + sgn(eCh + 2.5, 1) + ') بیشتر است؛ این افزایش فراتر از جبران کلیوی، آلکالوز متابولیک هم‌زمان (یا HCO₃⁻ پایهٔ بالاتر) را مطرح می‌کند — تخمینی و نیازمند تأیید بالینی.';
+            add(5, 'warn', 'HCO₃⁻ فراتر از جبران کلیوی مورد انتظار — آلکالوز متابولیک هم‌زمان؟', 'HCO₃⁻ above expected chronic renal compensation — possible metabolic alkalosis', ltr, body);
+          }
+        } else if (dP <= -3) {
+          var expChForCur = isAcid ? (24 + 0.35 * (cur.v.pco2 - 40)) : (24 - 0.45 * (40 - cur.v.pco2));
+          body = 'PaCO₂ ' + sgn(dP, 1) + ' mmHg کاهش یافته ← بهبود اختلال تنفسی. کلیه‌ها HCO₃⁻ را به‌تدریج (3–5 روز) تخلیه می‌کنند؛ بنابراین HCO₃⁻ فعلی (' + nf(cur.v.hco3, 1) + ') نسبت به جبران مزمن متناسب با PaCO₂ فعلی (حدود ' + nf(expChForCur, 1) + ' برای PaCO₂ ' + nf(cur.v.pco2, 1) + ') بالاتر است. این یافته می‌تواند بازگشت تدریجی جبران کلیوی (post-hypercapnic) باشد و به‌تنهایی «آلکالوز متابولیک جدید» نیست؛ ولی اگر pH > 7.45 است، آلکالوز متابولیک post-hypercapnic یا تهویهٔ بیش‌ازحد را بررسی کن.';
+          add(5, 'info', 'کاهش PaCO₂ و بازگشت تدریجی جبران کلیوی', 'Falling PaCO₂ with lagging renal compensation (post-hypercapnic)', ltr, body);
+        } else {
+          if (dH <= -2.5) {
+            body = 'PaCO₂ تغییر معناداری ندارد (' + sgn(dP, 1) + ' mmHg) ولی HCO₃⁻ ' + sgn(dH, 1) + ' کاهش یافته است؛ این تغییر از جبران کلیوی توضیح داده نمی‌شود و اسیدوز متابولیک جدید/هم‌زمان را مطرح می‌کند (نه تغییر جبران کلیوی).';
+            add(5, 'warn', 'کاهش HCO₃⁻ مستقل از PaCO₂ — اسیدوز متابولیک هم‌زمان', 'HCO₃⁻ fall independent of PaCO₂ — separate metabolic acidosis', ltr, body);
+          } else if (dH >= 2.5) {
+            body = 'PaCO₂ تغییر معناداری ندارد (' + sgn(dP, 1) + ' mmHg) ولی HCO₃⁻ ' + sgn(dH, 1) + ' افزایش یافته است؛ این افزایش از جبران کلیوی ناشی از تغییر PaCO₂ نیست و آلکالوز متابولیک جدید/هم‌زمان را مطرح می‌کند.';
+            add(5, 'warn', 'افزایش HCO₃⁻ مستقل از PaCO₂ — آلکالوز متابولیک هم‌زمان', 'HCO₃⁻ rise independent of PaCO₂ — separate metabolic alkalosis', ltr, body);
+          } else {
+            body = 'PaCO₂ و HCO₃⁻ هر دو تقریباً پایدارند؛ جبران کلیوی پایه ثابت مانده است.';
+            add(5, 'info', 'جبران کلیوی پایه پایدار است', 'Stable chronic renal compensation baseline', ltr, body);
+          }
+        }
+      } else if (prev.interpOk && Pf.metAcid) {
+        var wP = 1.5 * prev.v.hco3 + 8, wC = 1.5 * cur.v.hco3 + 8;
+        add(5, 'info', 'زمینه اسیدوز متابولیک — جبران فیزیولوژیک تنفسی است، نه کلیوی', 'Metabolic acidosis context — respiratory (not renal) compensation',
+          "prev Winter's expected PaCO₂ = 1.5 × " + nf(prev.v.hco3, 1) + ' + 8 = ' + nf(wP, 1) + ' ± 2\ncur  Winter\'s expected PaCO₂ = 1.5 × ' + nf(cur.v.hco3, 1) + ' + 8 = ' + nf(wC, 1) + ' ± 2',
+          'نمونهٔ قبلی الگوی اسیدوز متابولیک دارد (نه اختلال تنفسی مزمن)؛ بنابراین HCO₃⁻ قبلی به‌عنوان خط پایهٔ «جبران کلیوی» در نظر گرفته نشد. جبران فیزیولوژیک اسیدوز متابولیک تنفسی است (Winter’s: PaCO₂ مورد انتظار برای HCO₃⁻ فعلی ' + nf(wC - 2, 1) + '–' + nf(wC + 2, 1) + '؛ PaCO₂ فعلی ' + nf(cur.v.pco2, 1) + '). تغییر HCO₃⁻ به سمت بالا در این زمینه نشان‌دهندهٔ بهبود/پاک‌شدن اسید است، نه جبران کلیوی یا آلکالوز متابولیک جدید.');
+      } else {
+        add(5, 'info', 'نمونهٔ قبلی اختلال تنفسی مزمن نشان نمی‌دهد', 'No chronic respiratory baseline in previous sample',
+          'previous pattern: ' + (prev.interpOk ? prev.res.hero.en : 'invalid'),
+          'نمونهٔ قبلی الگوی مزمن تنفسی (اسیدوز یا آلکالوز تنفسی مزمن) ندارد؛ بنابراین HCO₃⁻ قبلی به‌عنوان خط پایهٔ جبران کلیوی مزمن استفاده نشد. یادآوری: جبران کلیوی 3–5 روز زمان می‌برد و در جفت نمونهٔ کوتاه‌فاصله دیده نمی‌شود؛ HCO₃⁻ بالا/پایین باید با فرمول‌های جبران و بالین (نه به‌عنوان آلکالوز/اسیدوز متابولیک خودکار) تفسیر شود.');
+      }
+    })();
+
+    /* ---------- Section 6: oxygenation trend ---------- */
+    (function () {
+      var lines = [];
+      ordered.forEach(function (s) {
+        var t = '#' + (s.idx + 1) + '  ';
+        if (s.v.pao2 !== null) t += 'PaO₂ ' + nz(s.v.pao2) + ' mmHg';
+        else t += 'PaO₂ \u2014';
+        if (s.v.fio2 !== null) t += '  ·  FiO₂ ' + nf(s.v.fio2, 2);
+        else if (s.fio2Error) t += '  ·  FiO₂ invalid (' + s.fio2Error + ')';
+        else t += '  ·  FiO₂ \u2014';
+        if (s.pf !== null) t += '  →  P/F ' + nz(s.pf);
+        else t += '  →  P/F not calculated (insufficient data)';
+        lines.push(t);
+      });
+      add(6, 'info', 'مقادیر اکسیژناسیون و P/F ratio هر نمونه', 'Oxygenation and P/F ratio per sample', lines.join('\n'),
+        'P/F ratio فقط وقتی محاسبه شد که هم PaO₂ و هم FiO₂ معتبر در همان نمونه موجود باشد؛ FiO₂ به‌صورت کسر 0.21–1.0 نرمال شد. برای هر نمونه‌ای که FiO₂ معتبر ندارد، P/F محاسبه نشد و «اطلاعات کافی برای محاسبه P/F ratio وجود ندارد» ثبت شده است.');
+
+      var prevPF = prev.pf, curPF = cur.pf;
+      var dPF = (prevPF !== null && curPF !== null) ? curPF - prevPF : null;
+      if (dPF !== null) {
+        var pfPct = prevPF !== 0 ? (dPF / Math.abs(prevPF)) * 100 : null;
+        var pfDir = dirOf('pf', dPF);
+        var pfStatus = dPF >= 10 ? 'بهبود' : dPF <= -10 ? 'بدترشدن' : 'پایدار (بدون تغییر معنادار)';
+        var pfSev = dPF >= 10 ? 'ok' : dPF <= -10 ? 'warn' : 'info';
+        var fpBody = 'P/F ratio از ' + nz(prevPF) + ' به ' + nz(curPF) + ' تغییر کرده (Δ ' + sgn(dPF, 0) + (pfPct !== null ? ' · ' + sgn(pfPct, 1) + '%' : '') + ') ← ' + pfStatus + '. ';
+        if (curPF < 100) fpBody += 'P/F فعلی زیر 100 است (اختلال شدید تبادل گاز؛ با بالین و معیارهای کامل ARDS بسنج). ';
+        else if (curPF < 200) fpBody += 'P/F فعلی بین 100 تا 200 است (اختلال متوسط تبادل گاز؛ به معیارهای ARDS و بالین نگاه کن). ';
+        else if (curPF < 300) fpBody += 'P/F فعلی بین 200 تا 300 است (اختلال خفیف تبادل گاز؛ با بالین بسنج). ';
+        if (prevPF !== null && curPF !== null && prev.v.fio2 !== null && cur.v.fio2 !== null && Math.abs(cur.v.fio2 - prev.v.fio2) >= 0.02) {
+          fpBody += 'FiO₂ از ' + nf(prev.v.fio2, 2) + ' به ' + nf(cur.v.fio2, 2) + ' تغییر کرده، بنابراین تغییر PaO₂ خام باید با P/F (که FiO₂ را تعدیل می‌کند) سنجیده شود. ';
+        }
+        add(6, pfSev, 'روند P/F ratio: ' + pfStatus, 'P/F ratio trend: ' + (dPF >= 10 ? 'improving' : dPF <= -10 ? 'worsening' : 'stable'),
+          'P/F: ' + nz(prevPF) + ' → ' + nz(curPF) + '  (Δ ' + sgn(dPF, 0) + ', dir ' + pfDir + ')\nPaO₂: ' + (prev.v.pao2 !== null ? nz(prev.v.pao2) : '—') + ' → ' + (cur.v.pao2 !== null ? nz(cur.v.pao2) : '—') + '  ·  FiO₂: ' + (prev.v.fio2 !== null ? nf(prev.v.fio2, 2) : '—') + ' → ' + (cur.v.fio2 !== null ? nf(cur.v.fio2, 2) : '—'),
+          fpBody);
+      } else {
+        var missReasons = [];
+        if (prevPF === null) missReasons.push('نمونهٔ قبلی (' + prev.tag + '): ' + pfMissingFa(prev));
+        if (curPF === null) missReasons.push('نمونهٔ فعلی (' + cur.tag + '): ' + pfMissingFa(cur));
+        var anyPfSomewhere = charts[4].points.length > 0;
+        add(6, 'warn', 'اطلاعات کافی برای محاسبه P/F ratio وجود ندارد', 'Insufficient data for P/F ratio calculation',
+          'P/F prev: ' + (prevPF === null ? 'not calculated' : nz(prevPF)) + '  ·  P/F cur: ' + (curPF === null ? 'not calculated' : nz(curPF)),
+          'برای مقایسهٔ P/F ratio هر دو نمونه به PaO₂ و FiO₂ معتبر نیاز دارند: ' + missReasons.join('؛ ') + '. ' +
+          (anyPfSomewhere ? 'برای سایر نمونه‌ها P/F محاسبه شده و در نمودار آمده است. ' : '') +
+          'اطلاعات کافی برای محاسبه P/F ratio وجود ندارد؛ P/F را فقط با وارد کردن FiO₂ معتبر (کسر 0.21–1.0 یا درصد 21–100) در همان نمونه محاسبه کن و هرگز FiO₂ یا PaO₂ را جایگزین/صفر فرض نکن.');
+      }
+
+      /* PaO2 raw trend */
+      var dPaO2 = (prev.v.pao2 !== null && cur.v.pao2 !== null) ? cur.v.pao2 - prev.v.pao2 : null;
+      if (dPaO2 !== null) {
+        var o2Dir = dirOf('pao2', dPaO2);
+        var o2Pct = prev.v.pao2 !== 0 ? (dPaO2 / Math.abs(prev.v.pao2)) * 100 : null;
+        var o2Status = dPaO2 >= 5 ? 'افزایش' : dPaO2 <= -5 ? 'کاهش' : 'بدون تغییر معنادار';
+        add(6, dPaO2 <= -5 ? 'warn' : dPaO2 >= 5 ? 'ok' : 'info', 'روند PaO₂: ' + o2Status, 'PaO₂ trend: ' + o2Dir,
+          'PaO₂ ' + nz(prev.v.pao2) + ' → ' + nz(cur.v.pao2) + ' mmHg  (Δ ' + sgn(dPaO2, 0) + (o2Pct !== null ? ' · ' + sgn(o2Pct, 1) + '%' : '') + ')  ' + o2Dir,
+          'PaO₂ ' + (dPaO2 < 0 ? 'کاهش' : dPaO2 > 0 ? 'افزایش' : 'بدون تغییر معنادار') + ' یافته است. تفسیر PaO₂ بدون توجه به FiO₂ گمراه‌کننده است؛ ' +
+          (cur.v.pao2 < 60 ? 'PaO₂ فعلی زیر 60 mmHg ← هیپوکسمی معنادار.' : cur.v.pao2 < 80 ? 'PaO₂ فعلی بین 60 تا 80 mmHg ← هیپوکسمی خفیف.' : 'PaO₂ فعلی در محدودهٔ بالای 80 mmHg است (وابسته به FiO₂ و وضعیت بیمار).') +
+          ' ' + (dPaO2 < -5 ? 'کاهش PaO₂ را با تغییر FiO₂، وضعیت راه هوایی/تهویه، پرفیوژن و بیماری زمینه‌ای بسنج.' : ''));
+      } else if (prev.v.pao2 !== null || cur.v.pao2 !== null) {
+        add(6, 'info', 'مقایسهٔ PaO₂ ممکن نیست', 'PaO₂ comparison unavailable', 'previous PaO₂ ' + (prev.v.pao2 !== null ? nz(prev.v.pao2) : '—') + '  ·  current PaO₂ ' + (cur.v.pao2 !== null ? nz(cur.v.pao2) : '—'),
+          'برای مقایسهٔ روند PaO₂، مقدار معتبر در هر دو نمونه لازم است؛ در یکی از دو نمونه وارد نشده یا نامعتبر است.');
+      } else {
+        add(6, 'info', 'PaO₂ در نمونه‌ها وارد نشده', 'PaO₂ not entered', 'PaO₂ missing in both samples',
+          'برای ارزیابی اکسیژناسیون، PaO₂ (و برای P/F، FiO₂ معتبر) را وارد کن. PvO₂ جای PaO₂ نیست و در این بخش استفاده نمی‌شود.');
+      }
+      add(6, 'warn', 'محدودیت P/F ratio در تشخیص ARDS', 'P/F ratio alone is NOT sufficient for ARDS',
+        'Berlin criteria: timing (≤1 week) · bilateral opacities · non-cardiogenic origin · PEEP/CPAP ≥ 5 cmH₂O · PaO₂/FiO₂ ≤ 300',
+        'P/F ratio به‌تنهایی برای تشخیص ARDS کافی نیست؛ معیارهای Berlin علاوه بر P/F، زمان‌بندی (شروع در ۱ هفته)، انفیلتراسیون دوطرفه در تصویربرداری، منشأ غیرقلبی ادم و PEEP/CPAP ≥ 5 cmH₂O را نیز لازم دارند. کاهش/افزایش P/F فقط روند تبادل گاز را نشان می‌دهد و با FiO₂، PaCO₂، وضعیت همودینامیک و بالین باید تفسیر شود.');
+    })();
+
+    function pfMissingFa(s) {
+      if (s.fio2Error) return 'FiO₂ نامعتبر است (' + s.fio2Error + ')';
+      if (s.pfMissing === 'fio2') return 'FiO₂ وارد نشده است (اطلاعات کافی برای محاسبه P/F ratio وجود ندارد)';
+      if (s.pfMissing === 'pao2') return 'PaO₂ وارد نشده است (اطلاعات کافی برای محاسبه P/F ratio وجود ندارد)';
+      if (s.pfMissing === 'pao2_invalid') return 'PaO₂ نامعتبر است';
+      return 'اطلاعات کافی برای محاسبه P/F ratio وجود ندارد';
+    }
+
+    /* ---------- Section 7: anion gap & lactate trend ---------- */
+    (function () {
+      var lines = [];
+      ordered.forEach(function (s) {
+        var t = '#' + (s.idx + 1) + '  ';
+        if (s.ag !== null) {
+          t += 'AG ' + nf(s.ag, 1);
+          if (s.agc !== null) t += '  ·  AGc ' + nf(s.agc, 1) + ' (Alb ' + nf(s.v.alb, 1) + ')';
+          else t += '  ·  AGc not calculated (albumin missing)';
+        } else {
+          t += 'AG not calculated (Na⁺/Cl⁻/HCO₃⁻ missing)';
+        }
+        t += '  ·  Lactate ' + (s.v.lactate !== null ? nf(s.v.lactate, 1) : '—');
+        lines.push(t);
+      });
+      var missingAg = ordered.filter(function (s) { return s.ag === null; });
+      var missingAlb = ordered.filter(function (s) { return s.ag !== null && s.agc === null; });
+      add(7, 'info', 'مقادیر AG، AGc و لاکتات هر نمونه', 'AG, AGc and lactate per sample', lines.join('\n'),
+        'AG = Na⁺ − (Cl⁻ + HCO₃⁻) و AGc = AG + 2.5 × (4 − Albumin [g/dL]) فقط وقتی اجزای لازم وارد شده باشند محاسبه شد؛ برای مقدار غایب هرگز صفر جایگزین نشد.' +
+        (missingAg.length ? ' AG برای نمونه‌های ' + missingAg.map(function (s) { return '#' + (s.idx + 1); }).join('، ') + ' محاسبه نشد (Na⁺/Cl⁻/HCO₃⁻ ناقص).' : '') +
+        (missingAlb.length ? ' AGc برای نمونه‌های ' + missingAlb.map(function (s) { return '#' + (s.idx + 1); }).join('، ') + ' محاسبه نشد (آلبومین وارد نشده؛ AG خام موجود است و ممکن است HAGMA را پنهان کند).' : ''));
+
+      var dAG = (prev.ag !== null && cur.ag !== null) ? cur.ag - prev.ag : null;
+      var dAGc = (prev.agc !== null && cur.agc !== null) ? cur.agc - prev.agc : null;
+      if (dAG !== null) {
+        var agDir = dirOf('ag', dAG);
+        var agPct = prev.ag !== 0 ? (dAG / Math.abs(prev.ag)) * 100 : null;
+        var agState = dAG >= 2 ? 'افزایش' : dAG <= -2 ? 'کاهش' : 'بدون تغییر معنادار';
+        add(7, dAG >= 2 ? 'warn' : dAG <= -2 ? 'ok' : 'info', 'روند AG خام: ' + agState, 'Raw anion gap trend: ' + agDir,
+          'AG ' + nf(prev.ag, 1) + ' → ' + nf(cur.ag, 1) + ' mmol/L  (Δ ' + sgn(dAG, 1) + (agPct !== null ? ' · ' + sgn(agPct, 1) + '%' : '') + ')  ' + agDir,
+          'AG خام ' + (dAG > 0 ? 'افزایش' : dAG < 0 ? 'کاهش' : 'بدون تغییر معنادار') + ' یافته است' + (cur.ag > refAG ? '؛ AG فعلی ' + nf(cur.ag, 1) + ' بالاتر از مرجع ' + nf(refAG, 0) + ' است' : '؛ AG فعلی بالاتر از مرجع نیست') + '. تفسیر AG باید با آلبومین (AGc) و بستر بالینی انجام شود؛ AG خام در هایپوآلبومینمی HAGMA را پنهان می‌کند.');
+      } else {
+        add(7, 'info', 'مقایسهٔ AG ممکن نیست', 'AG comparison unavailable', 'previous AG ' + (prev.ag !== null ? nf(prev.ag, 1) : '—') + '  ·  current AG ' + (cur.ag !== null ? nf(cur.ag, 1) : '—'),
+          'برای مقایسهٔ روند AG، Na⁺، Cl⁻ و HCO₃⁻ معتبر در هر دو نمونه لازم است؛ در این ورودی حداقل یکی از نمونه‌ها AG قابل محاسبه ندارد.');
+      }
+      if (dAGc !== null) {
+        var agcDir = dirOf('agc', dAGc);
+        var agcPct = prev.agc !== 0 ? (dAGc / Math.abs(prev.agc)) * 100 : null;
+        var agcState = dAGc >= 2 ? 'افزایش (بازشدن)' : dAGc <= -2 ? 'کاهش (بسته‌شدن)' : 'بدون تغییر معنادار';
+        var agcBody = 'AGc از ' + nf(prev.agc, 1) + ' به ' + nf(cur.agc, 1) + ' (Δ ' + sgn(dAGc, 1) + ') ← ' + agcState + '. ';
+        if (dAGc <= -2) agcBody += 'کاهش AGc در زمینهٔ اسیدوز متابولیک با پاک‌شدن/کاهش اسیدهای غیرفرار سازگار است (مثلاً بهبود کتواسیدوز یا لاکتات)؛ ولی باید با بالین و لاکتات/کتون/عملکرد کلیه تطبیق داده شود. ';
+        if (dAGc >= 2) agcBody += 'افزایش AGc بار اسیدهای غیرفرار را بیشتر می‌کند؛ در زمینهٔ اسیدوز متابولیک، HAGMA را مطرح می‌کند و علل GOLDMARK/MUDPILES را بررسی کن. ';
+        if (cur.agc > refAG) agcBody += 'AGc فعلی ' + nf(cur.agc, 1) + ' بالاتر از مرجع ' + nf(refAG, 0) + ' است. ';
+        else agcBody += 'AGc فعلی ' + nf(cur.agc, 1) + ' بالاتر از مرجع ' + nf(refAG, 0) + ' نیست. ';
+        add(7, dAGc >= 2 ? 'warn' : dAGc <= -2 ? 'ok' : 'info', 'روند AGc: ' + agcState, 'Albumin-corrected anion gap trend: ' + agcDir,
+          'AGc ' + nf(prev.agc, 1) + ' → ' + nf(cur.agc, 1) + ' mmol/L  (Δ ' + sgn(dAGc, 1) + (agcPct !== null ? ' · ' + sgn(agcPct, 1) + '%' : '') + ')  ' + agcDir,
+          agcBody);
+      } else {
+        add(7, 'info', 'مقایسهٔ AGc ممکن نیست', 'AGc comparison unavailable', 'previous AGc ' + (prev.agc !== null ? nf(prev.agc, 1) : '—') + '  ·  current AGc ' + (cur.agc !== null ? nf(cur.agc, 1) : '—'),
+          'برای مقایسهٔ AGc (تصحیح‌شده با آلبومین) باید در هر دو نمونه Na⁺، Cl⁻، HCO₃⁻ و آلبومین (g/dL) معتبر وارد شده باشد؛ در این ورودی حداقل یکی از این اجزا در یکی از نمونه‌ها موجود نیست. AG خام را می‌توان دید ولی تفسیر آن بدون آلبومین محدود است.');
+      }
+
+      /* Lactate trend */
+      var pL = prev.v.lactate, cL = cur.v.lactate;
+      if (pL !== null && cL !== null) {
+        var dL = cL - pL;
+        var lDir = dirOf('lactate', dL);
+        var lPct = pL !== 0 ? (dL / Math.abs(pL)) * 100 : null;
+        var lState = dL >= 0.2 ? 'افزایش' : dL <= -0.2 ? 'کاهش' : 'بدون تغییر معنادار';
+        var lBody = 'لاکتات از ' + nf(pL, 1) + ' به ' + nf(cL, 1) + ' mmol/L تغییر کرده (Δ ' + sgn(dL, 1) + (lPct !== null ? ' · ' + sgn(lPct, 1) + '%' : '') + ') ← ' + lState + '. ';
+        if (dL >= 0.2) lBody += 'افزایش لاکتات می‌تواند نشانهٔ بدترشدن هیپوپرفیوژن/عرضهٔ اکسیژن یا علل Type A و Type B باشد؛ پرفیوژن، فشار خون، CRT، خروجی ادرار و وضعیت هوشیاری را ارزیابی کن. ';
+        if (dL <= -0.2) lBody += 'کاهش لاکتات به‌تنهایی نبود شوک یا بازگشت کامل پرفیوژن بافتی را اثبات نمی‌کند؛ باید همراه با پرفیوژن محیطی، فشار خون، عملکرد اندام‌ها و روند بالینی تفسیر شود. ';
+        if (cL < 2) lBody += 'لاکتات فعلی در محدودهٔ طبیعی (<2 mmol/L) است. ';
+        else if (cL < 4) lBody += 'لاکتات فعلی 2–4 mmol/L (هایپرلاکتاتمی) است. ';
+        else lBody += 'لاکتات فعلی ≥4 mmol/L (هایپرلاکتاتمی شدید) است و ارزیابی فوری بالینی می‌خواهد. ';
+
+        /* attribution fix */
+        var curLacMeta = cur.res && cur.res.lactateAttribution ? cur.res.lactateAttribution : null;
+        if (cL >= 2) {
+          if (cur.interpOk && Cf.metAcid) {
+            lBody += 'چون در نمونهٔ فعلی اسیدوز متابولیک دیده می‌شود، لاکتات بالا با اسیدوز لاکتیک سازگار است (تخمینی؛ تشخیص علتی با بالین).';
+          } else if (cur.interpOk && Cf.respAcid && cur.v.hco3 >= 22) {
+            lBody += 'مهم: در نمونهٔ فعلی اسیدوز تنفسی همراه با HCO₃⁻ بالا/نرمال (' + nf(cur.v.hco3, 1) + ') دیده می‌شود و اسیدوز متابولیک اثبات نشده است؛ اسیدمی موجود را نباید به اسیدوز لاکتیک نسبت داد. این الگو «هایپرلاکتاتمی بدون اسیدوز متابولیک/لاکتیک اثبات‌شده در این گاز» است؛ روند لاکتات، پرفیوژن و علل Type A و B را بررسی کن.';
+          } else if (curLacMeta === 'hyperlactatemia_no_met_acidosis') {
+            lBody += 'بدون اسیدوز متابولیک همراه، این یافته هایپرلاکتاتمی است نه اسیدوز لاکتیک؛ علل Type A و B و پرفیوژن را بررسی کن.';
+          } else if (curLacMeta === 'hyperlactatemia_resp_acidemia_only') {
+            lBody += 'اسیدمی موجود از نوع تنفسی است؛ pH پایین به‌تنهایی اسیدوز لاکتیک را اثبات نمی‌کند.';
+          }
+        }
+        add(7, dL >= 0.2 ? 'warn' : dL <= -0.2 ? 'info' : 'info', 'روند لاکتات: ' + lState, 'Lactate trend: ' + lDir,
+          'Lactate ' + nf(pL, 1) + ' → ' + nf(cL, 1) + ' mmol/L  (Δ ' + sgn(dL, 1) + (lPct !== null ? ' · ' + sgn(lPct, 1) + '%' : '') + ')  ' + lDir,
+          lBody);
+      if (dL <= -0.2) {
+          add(7, 'info', 'کاهش لاکتات به‌تنهایی پایان شوک را اثبات نمی‌کند', 'Falling lactate alone does NOT prove resolution of shock',
+            'Lactate ' + nf(pL, 1) + ' → ' + nf(cL, 1) + ' mmol/L',
+            'کاهش لاکتات به‌تنهایی نبود شوک یا بازگشت کامل پرفیوژن بافتی را اثبات نمی‌کند. لاکتات می‌تواند با بهبود پرفیوژن کاهش یابد ولی پرفیوژن برخی بافت‌ها (روده، اندام) هنوز ناکافی باشد، یا با بهبود علت Type B (عملکرد کبد/کلیه، دارو) تغییر کند. تصمیم بالینی را بر پرفیوژن محیطی (CRT، mottling، انتهاهای سرد)، فشار خون، خروجی ادرار، وضعیت هوشیاری و روند بالینی بگذار، نه یک عدد لاکتات.');
+        }
+      } else if (pL !== null || cL !== null) {
+        add(7, 'info', 'مقایسهٔ لاکتات ممکن نیست', 'Lactate comparison unavailable', 'previous lactate ' + (pL !== null ? nf(pL, 1) : '—') + '  ·  current lactate ' + (cL !== null ? nf(cL, 1) : '—'),
+          'برای مقایسهٔ روند لاکتات، مقدار لاکتات در هر دو نمونه لازم است؛ در یکی از دو نمونه وارد نشده یا نامعتبر است. لاکتات را هرگز صفر فرض نکن.');
+
+        if (cL !== null && cL >= 2 && pL === null) {
+        var cMeta = (cur.res && cur.res.lactateAttribution) ? cur.res.lactateAttribution : null;
+        var curLBody = 'لاکتات نمونهٔ فعلی (' + cur.tag + '): ' + nf(cL, 1) + ' mmol/L است؛ از نمونهٔ قبلی لاکتات معتبر موجود نیست، پس تغییر/روند لاکتات قابل محاسبه نیست. ';
+        if (cur.interpOk && Cf.metAcid) curLBody += 'همراه با اسیدوز متابولیک فعلی، با اسیدوز لاکتیک سازگار است (تخمینی؛ با بالین بسنج).';
+        else if (cur.interpOk && Cf.respAcid && cur.v.hco3 >= 22) curLBody += 'اسیدمی فعلی از نوع تنفسی با HCO₃⁻ بالا/نرمال است؛ لاکتات بالا به‌تنهایی اسیدوز لاکتیک را اثبات نمی‌کند (هایپرلاکتاتمی بدون اسیدوز متابولیک/لاکتیک اثبات‌شده در این گاز).';
+        else curLBody += 'بدون اسیدوز متابولیک همراه، این یافته هایپرلاکتاتمی است نه اسیدوز لاکتیک؛ علل Type A/B و پرفیوژن را بررسی کن.';
+        add(7, 'warn', 'لاکتات نمونهٔ فعلی (بدون مقدار قبلی برای مقایسه)', 'Current lactate without previous value for comparison',
+          'Lactate (current) ' + nf(cL, 1) + ' mmol/L  ·  attribution ' + (cMeta || 'n/a'), curLBody);
+      }
+      } else {
+        add(7, 'info', 'لاکتات در نمونه‌ها وارد نشده', 'Lactate not entered in samples', 'Lactate missing in both samples',
+          'برای ارزیابی روند لاکتات و تفسیر آن همراه با اسید–باز، لاکتات (mmol/L) را در نمونه‌ها وارد کن. لاکتات را همراه با پرفیوژن و بالین تفسیر کن، نه به‌تنهایی.');
+      }
+      if (cur.interpOk && cL !== null && cL >= 2 && !Cf.metAcid && Cf.respAcid && cur.v.hco3 >= 22) {
+        add(7, 'warn', 'هایپرلاکتاتمی بدون اسیدوز لاکتیک اثبات‌شده در این گاز', 'Hyperlactatemia without demonstrated lactic acidosis on this gas',
+          'Lactate ' + nf(cL, 1) + ' mmol/L  ·  pH ' + nf(cur.v.pH, 2) + '  ·  PaCO₂ ' + nf(cur.v.pco2, 1) + '  ·  HCO₃⁻ ' + nf(cur.v.hco3, 1),
+          'وجود لاکتات بالا همراه با pH پایین به‌تنهایی اثبات‌کنندهٔ اسیدوز لاکتیک نیست. در این نمونه اسیدمی ناشی از اسیدوز تنفسی با HCO₃⁻ بالا/نرمال است و اسیدوز متابولیک (HCO₃⁻ پایین یا HAGMA) دیده نمی‌شود؛ بنابراین این یافته «هایپرلاکتاتمی بدون اسیدوز متابولیک/لاکتیک اثبات‌شده در این گاز» است. باید مشخص شود اسیدمی از کدام اختلال است (در اینجا تنفسی)؛ روند لاکتات، پرفیوژن، علل Type A/Type B و ABG/لاکتات سریال را بررسی کن.');
+      }
+    })();
+
+    /* ---------- Section 8: clinical interpretation & limitations ---------- */
+    (function () {
+      add(8, status === 'worse' ? 'danger' : status === 'better' ? 'ok' : 'info', 'برداشت بالینی کلی', 'Clinical interpretation',
+        'status ' + statusWordEn + '  ·  ΔpH ' + (dPH !== null ? sgn(dPH, 2) : '—') + '  ·  ΔPaCO₂ ' + (dP !== null ? sgn(dP, 1) : '—') + '  ·  ΔHCO₃⁻ ' + (dH !== null ? sgn(dH, 1) : '—'),
+        'جمع‌بندی: ' + (hasCore
+          ? ('نمونهٔ فعلی (' + cur.tag + ') نسبت به نمونهٔ قبلی (' + prev.tag + ') ' + statusWordFa + ' است. الگوهای شاخص: ' + (headlineFa.length ? headlineFa.join('؛ ') : 'بدون الگوی تشخیصی مشخص') + '.')
+          : 'داده‌های اسید–باز برای قضاوت کامل نیست؛ ابتدا ورودی‌های ناقص/نامعتبر را اصلاح کن.') +
+        ' این خروجی تخمینی و آموزشی است؛ تصمیم درمانی باید بر ارزیابی بالینی، پروتکل محلی و روند بالینی (نه فقط این مقایسه) استوار باشد.');
+      add(8, 'warn', 'محدودیت‌های مقایسهٔ سریال', 'Limitations of serial comparison',
+        'ABG assumed (arterial)  ·  single-pair comparison = previous vs current  ·  thresholds are conservative',
+        '۱) این ابزار آموزشی و پشتیبان تصمیم است، نه جانشین ارزیابی بالینی، قضاوت پزشک/پرستار، پروتکل محلی یا تأیید آزمایشگاه. ۲) فرض شده همهٔ نمونه‌ها ABG شریانی هستند؛ اگر نمونه وریدی (VBG) بوده، PvCO₂/PvO₂ با مقادیر شریانی یکی نیستند و محاسبهٔ P/F ratio روی PvO₂ معتبر نیست. ۳) آستانه‌های تغییر (|ΔpH|<0.02، |ΔPaCO₂|<3 mmHg، |ΔHCO₃⁻|<2 mmol/L برای معناداری) محافظه‌کارانه‌اند و تغییرات کوچک‌تر به‌عنوان نویز در نظر گرفته می‌شوند. ۴) مقایسهٔ «قبلی vs فعلی» فقط جفت آخر را می‌سنجد؛ برای روند کامل به نمودارها و جدول مقادیر هر نمونه نگاه کن. ۵) الگوهای اسید–باز با تشخیص علتی (سپسیس، DKA، شوک، نارسایی کلیه، COPD) یکی نیست؛ علت را با بالین و آزمایش‌های تکمیلی مشخص کن. ۶) pH نرمال اختلال مختلط یا مزمن جبران‌شده را رد نمی‌کند. ۷) P/F ratio به‌تنهایی برای تشخیص ARDS کافی نیست (زمان‌بندی، انفیلتراسیون دوطرفه، منشأ غیرقلبی، PEEP/CPAP ≥5 cmH₂O لازم است). ۸) کاهش لاکتات به‌تنهایی نبود شوک یا بازگشت کامل پرفیوژن را اثبات نمی‌کند و لاکتات بالا همراه با اسیدوز تنفسی/HCO₃⁻ بالا اسیدوز لاکتیک نیست. ۹) Delta ratio در اسیدوز تنفسی مزمن با HCO₃⁻ پایهٔ بالا می‌تواند بالای کاذب باشد؛ در این مقایسه اولویت با تغییر نسبت به نمونهٔ قبلی است.');
+      if (!allDt) {
+        add(8, 'info', 'ترتیب زمانی ناقص', 'Incomplete timestamps', 'at least one Date/Time missing or invalid → slot order used', 'برای همهٔ نمونه‌ها تاریخ/ساعت معتبر وارد نشده است؛ ترتیب مقایسه بر اساس ترتیب کارت‌هاست. اگر زمان نمونه‌ها مهم است، Date/Time را کامل کن تا مقایسه بر اساس زمان واقعی مرتب شود.');
+      }
+      var invalidSamples = ordered.filter(function (s) { return s.invalidMessages.length || s.hh || s.missingCore || s.optionalErrors.length || s.fio2Error; });
+      if (invalidSamples.length) {
+        var invLines = [], invBody = [];
+        ordered.forEach(function (s) {
+          if (s.hh) { invLines.push('#' + (s.idx + 1) + ': HH mismatch — no acid–base diagnosis issued'); invBody.push('نمونهٔ #' + (s.idx + 1) + ': ' + (s.hhMessages ? s.hhMessages[0] : 'ناسازگاری Henderson–Hasselbalch') + ' تشخیص اسید–باز صادر نشد و نمونه/آنالایزر را بررسی کن.'); }
+          if (s.invalidMessages.length) { invLines.push('#' + (s.idx + 1) + ': invalid input'); invBody.push('نمونهٔ #' + (s.idx + 1) + ': ' + s.invalidMessages.join(' ')); }
+          if (s.missingCore) { invLines.push('#' + (s.idx + 1) + ': core inputs missing'); invBody.push('نمونهٔ #' + (s.idx + 1) + ': pH، PaCO₂ یا HCO₃⁻ وارد نشده است.'); }
+          if (s.optionalErrors.length) { invLines.push('#' + (s.idx + 1) + ': optional field issue'); invBody.push('نمونهٔ #' + (s.idx + 1) + ': ' + s.optionalErrors.join(' ')); }
+          if (s.fio2Error) { invLines.push('#' + (s.idx + 1) + ': FiO₂ invalid'); invBody.push('نمونهٔ #' + (s.idx + 1) + ': ' + s.fio2Error); }
+        });
+        add(8, 'warn', 'ورودی‌های نامعتبر/ناقص', 'Invalid or incomplete inputs', invLines.join('\n'), invBody.join(' '));
+      }
+      var est = ordered.filter(function (s) { return s.hco3Estimated; });
+      if (est.length) {
+        add(8, 'warn', 'HCO₃⁻ برآوردشده از Henderson–Hasselbalch', 'HCO₃⁻ estimated from Henderson–Hasselbalch',
+          est.map(function (s) { return '#' + (s.idx + 1) + ': HCO₃⁻ estimated ' + nf(s.v.hco3, 1) + ' mmol/L'; }).join('\n'),
+          'در نمونه‌های ' + est.map(function (s) { return '#' + (s.idx + 1); }).join('، ') + ' کادر HCO₃⁻ خالی بود و مقدار از معادلهٔ Henderson–Hasselbalch برآورد شد؛ اگر pH ≤ 6.80 باشد این عدد فقط سقف تقریبی است. مقدار واقعی HCO₃⁻ را از برگهٔ دستگاه وارد کن.');
+      }
+      add(8, 'warn', 'نیازمند تأیید بالینی', 'Educational decision support only', 'Clinical confirmation required',
+        'الگوی اسید–باز با تشخیص علتی یکی نیست؛ هر یافته را با وضعیت بیمار، داروها، پرفیوژن، الکترولیت‌ها و بازهٔ مرجع آزمایشگاه خودت تطبیق بده و در موارد شدید/مختلط یا ناسازگاری بالینی، ارزیابی کامل‌تری بگیر.');
+    })();
+
+    /* ---------- wrap-up (2–3 lines) ---------- */
+    function shortVal(s, key, fmt) { var v = s.v[key]; return v === null ? '—' : fmt(v); }
+    var pHa = nf(prev.v.pH, 2), pHb = nf(cur.v.pH, 2), pCa = nf(prev.v.pco2, 1), pCb = nf(cur.v.pco2, 1), hCa = nf(prev.v.hco3, 1), hCb = nf(cur.v.hco3, 1);
+    var wrapFa = [];
+    var mainPhrase = headlineFa.length ? headlineFa.join('؛ ') : '';
+    if (status === 'insufficient') {
+      var whyParts = [];
+      if (!prev.interpOk) whyParts.push('نمونهٔ قبلی: ' + whyInvalidFa(prev));
+      if (!cur.interpOk) whyParts.push('نمونهٔ فعلی: ' + whyInvalidFa(cur));
+      wrapFa.push('در مقایسه با نمونهٔ قبلی (' + prev.tag + ')، نمونهٔ فعلی (' + cur.tag + ') قابل قضاوت نیست: دادهٔ کافی برای تفسیر اسید–باز وجود ندارد (' + whyParts.join('؛ ') + ').');
+      wrapFa.push('ورودی‌های ناقص/نامعتبر را اصلاح کن یا نمونهٔ معتبر تکرار کن؛ تا آن زمان دربارهٔ بدترشدن یا بهبود نتیجه‌گیری نمی‌شود.');
+    } else if (status === 'stable') {
+      wrapFa.push('در مقایسه با نمونهٔ قبلی (' + prev.tag + ')، نمونهٔ فعلی (' + cur.tag + ') بدون تغییر معنادار است: pH ' + pHa + ' → ' + pHb + '، PaCO₂ ' + pCa + ' → ' + pCb + '، HCO₃⁻ ' + hCa + ' → ' + hCb + '.');
+      wrapFa.push((mainPhrase && mainPhrase !== 'بدون تغییر معنادار اسید–باز' ? 'الگوی قابل توجه: ' + mainPhrase + '. ' : '') + 'تغییرات زیر آستانهٔ نویز/معناداری است؛ در صورت تغییر وضعیت بالینی، نمونهٔ دیگری بگیر و با بالین تطبیق بده.');
+    } else if (status === 'worse') {
+      wrapFa.push('در مقایسه با نمونهٔ قبلی (' + prev.tag + ')، نمونهٔ فعلی (' + cur.tag + ') بدتر است: pH ' + pHa + ' → ' + pHb + '، PaCO₂ ' + pCa + ' → ' + pCb + '، HCO₃⁻ ' + hCa + ' → ' + hCb + '.');
+      wrapFa.push('الگوی شاخص: ' + (mainPhrase || 'بدترشدن شاخص‌های اسید–باز') + '. ' + (cur.v.lactate !== null && cur.v.lactate >= 2 && !(Cf && Cf.metAcid) && Cf && Cf.respAcid && cur.v.hco3 >= 22 ? 'لاکتات بالا در این گاز اسیدوز لاکتیک را اثبات نمی‌کند (اسیدمی از نوع تنفسی است). ' : ''));
+      wrapFa.push('ارزیابی فوری بالینی، بررسی علت تشدید و پایش ABG/لاکتات سریال را توصیه کن؛ این خروجی تشخیص قطعی نیست.');
+    } else {
+      wrapFa.push('در مقایسه با نمونهٔ قبلی (' + prev.tag + ')، نمونهٔ فعلی (' + cur.tag + ') بهبود یافته است: pH ' + pHa + ' → ' + pHb + '، PaCO₂ ' + pCa + ' → ' + pCb + '، HCO₃⁻ ' + hCa + ' → ' + hCb + '.');
+      wrapFa.push('الگوی شاخص: ' + (mainPhrase || 'بهبود شاخص‌های اسید–باز') + '. ' + (prev.v.lactate !== null && cur.v.lactate !== null && cur.v.lactate <= prev.v.lactate - 0.2 ? 'کاهش لاکتات به‌تنهایی پایان شوک یا بازگشت کامل پرفیوژن را اثبات نمی‌کند. ' : ''));
+      wrapFa.push('روند را ادامه بده و تصمیم‌ها را با پرفیوژن، علت زمینه‌ای و وضعیت بالینی تطبیق بده.');
+    }
+    var wrapEn = 'Compared with previous (' + prev.tag + '), current (' + cur.tag + '): ' + statusWordEn +
+      ' — pH ' + pHa + ' → ' + pHb + ', PaCO2 ' + pCa + ' → ' + pCb + ', HCO3 ' + hCa + ' → ' + hCb +
+      (hasCore && status !== 'insufficient' && mainPhrase ? ' · ' + mainPhrase.replace(/[؛]/g, ',') : '');
+
+    var wrapUp = { status: status, statusFa: statusWordFa, statusEn: statusWordEn, linesFa: wrapFa, en: wrapEn };
+
+    return {
+      ok: true, n: n, refAG: refAG, metAlkTol: tol, hasTimestamps: allDt, orderNoteFa: orderNoteFa, orderNoteEn: orderNoteEn,
+      ordered: ordered.map(function (s) {
+        return {
+          idx: s.idx, pos: s.pos, role: s.role, roleFa: s.roleFa, roleEn: s.roleEn, tag: s.tag,
+          dtLabel: dtLabel(s.dt), hasDt: !!s.dt, valid: s.interpOk,
+          fieldsErrors: s.invalidMessages.concat(s.optionalErrors).concat(s.fio2Error ? [s.fio2Error] : []), hh: s.hh, missingCore: s.missingCore
+        };
+      }),
+      previous: { idx: prev.idx, tag: prev.tag, role: prev.roleFa },
+      current: { idx: cur.idx, tag: cur.tag, role: cur.roleFa },
+      rows: rows, charts: charts, sections: sections, status: status,
+      headlineFa: headlineFa, wrapUp: wrapUp,
+      orderLtr: orderLtr
+    };
+  }
+
   root.ABG = {
     interpret: interpret,
+    compareSerial: compareSerial,
     cases: CASES,
     num: num,
     samples: SAMPLE_INFO
@@ -1521,7 +2699,7 @@ For exact page numbers or the latest updates, check the original publication or 
   }
 
   /* ---------- tabs ---------- */
-  var TABS = ['interp', 'ref', 'cases'];
+  var TABS = ['interp', 'ref', 'cases', 'compare'];
   function switchTab(name, save) {
     if (TABS.indexOf(name) === -1) name = 'interp';
     TABS.forEach(function (t) {
@@ -1904,6 +3082,428 @@ For exact page numbers or the latest updates, check the original publication or 
     refreshCaseStates();
   }
 
+  /* ================================================================== */
+  /* Compare ABGs — serial samples UI                                   */
+  /* ================================================================== */
+  var CMP_FIELDS = ['dt', 'pH', 'pco2', 'hco3', 'pao2', 'fio2', 'lactate', 'na', 'cl', 'alb'];
+  var CMP_MAX = 5, CMP_MIN = 2;
+  var K_SN = 'abg.serial.n';
+  function kSamp(i, k) { return 'abg.serial.' + i + '.' + k; }
+  var sSamples = [];
+  var cmpCardsEl = null, cmpResultEl = null, cmpOrderEl = null;
+
+  var CMP_FIELD_DEFS = [
+    { key: 'pH', label: 'pH', unit: '', ph: '7.40' },
+    { key: 'pco2', label: 'PaCO\u2082', unit: 'mmHg', ph: '40' },
+    { key: 'hco3', label: 'HCO\u2083\u207B', unit: 'mmol/L', ph: '24' },
+    { key: 'pao2', label: 'PaO\u2082', unit: 'mmHg', ph: '95' },
+    { key: 'fio2', label: 'FiO\u2082', unit: 'کسر 0.21–1.0 یا ٪ 21–100', ph: '0.21' },
+    { key: 'lactate', label: 'Lactate', unit: 'mmol/L', ph: '1.0' },
+    { key: 'na', label: 'Na\u207A', unit: 'mmol/L', ph: '140' },
+    { key: 'cl', label: 'Cl\u207B', unit: 'mmol/L', ph: '104' },
+    { key: 'alb', label: 'Albumin', unit: 'g/dL', ph: '4.0' }
+  ];
+
+  function cmpFmtDt(d) {
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function cmpBad(k, v) {
+    var val = String(v === undefined || v === null ? '' : v).trim();
+    if (!val) return false;
+    if (k === 'dt') return false;
+    if (k === 'fio2') {
+      var t = val.replace(/[%\u066A]\s*$/, '');
+      var fv = ABG.num(t);
+      if (fv === null) return true;
+      return !((fv >= 0.21 && fv <= 1.0) || (fv >= 21 && fv <= 100));
+    }
+    return ABG.num(val) === null;
+  }
+  function loadSerial() {
+    var nRaw = parseInt(sGet(K_SN), 10);
+    var n = (nRaw >= CMP_MIN && nRaw <= CMP_MAX) ? nRaw : CMP_MIN;
+    sSamples = [];
+    for (var i = 0; i < n; i++) {
+      var o = {};
+      for (var j = 0; j < CMP_FIELDS.length; j++) {
+        var k = CMP_FIELDS[j];
+        var v = sGet(kSamp(i, k));
+        o[k] = (v === null) ? '' : v;
+      }
+      sSamples.push(o);
+    }
+  }
+  function saveSerialCount() { sSet(K_SN, String(sSamples.length)); }
+  function saveSerialField(i, k) {
+    var v = sSamples[i][k];
+    if (v === undefined || v === null || String(v).trim() === '') sDel(kSamp(i, k));
+    else sSet(kSamp(i, k), String(v));
+  }
+  function saveAllSerial() {
+    saveSerialCount();
+    sSamples.forEach(function (o, i) {
+      CMP_FIELDS.forEach(function (k) { saveSerialField(i, k); });
+    });
+    for (var j = sSamples.length; j < CMP_MAX; j++) {
+      CMP_FIELDS.forEach(function (k) { sDel(kSamp(j, k)); });
+    }
+  }
+
+  function buildCmpCards() {
+    if (!cmpCardsEl) return;
+    cmpCardsEl.innerHTML = '';
+    sSamples.forEach(function (sample, i) {
+      var card = el('div', 'card cmp-sample');
+      card.setAttribute('data-i', String(i));
+
+      var head = el('div', 'cmp-sh');
+      head.appendChild(el('span', 'cmp-stitle', 'نمونهٔ ' + faNum(i + 1)));
+      var role = el('span', 'cmp-role');
+      role.hidden = true;
+      head.appendChild(role);
+      var delBtn = el('button', 'cmp-del', 'حذف');
+      delBtn.type = 'button';
+      if (sSamples.length <= CMP_MIN) delBtn.disabled = true;
+      delBtn.addEventListener('click', function () {
+        if (sSamples.length <= CMP_MIN) return;
+        sSamples.splice(i, 1);
+        saveAllSerial();
+        buildCmpCards();
+        updateCompare();
+      });
+      head.appendChild(delBtn);
+      card.appendChild(head);
+
+      /* Date / Time */
+      var dtField = el('label', 'field');
+      var dtLab = el('span', 'flabel');
+      dtLab.appendChild(el('span', '', 'زمان نمونه'));
+      dtLab.appendChild(el('span', 'unit ltr', 'Date / Time'));
+      dtField.appendChild(dtLab);
+      var dtInp = el('input');
+      dtInp.type = 'datetime-local';
+      dtInp.setAttribute('data-k', 'dt');
+      dtInp.setAttribute('aria-label', 'Date and time of sample ' + (i + 1));
+      dtInp.value = sample.dt || '';
+      dtField.appendChild(dtInp);
+      card.appendChild(dtField);
+
+      function makeInput(def) {
+        var lbl = el('label', 'field');
+        var lspan = el('span', 'flabel');
+        lspan.appendChild(el('bdi', 'ltr mono', def.label));
+        if (def.unit) lspan.appendChild(el('span', 'unit ltr', def.unit));
+        lbl.appendChild(lspan);
+        var inp = el('input');
+        inp.type = 'text';
+        inp.setAttribute('inputmode', 'decimal');
+        inp.setAttribute('autocomplete', 'off');
+        inp.setAttribute('autocapitalize', 'off');
+        inp.setAttribute('spellcheck', 'false');
+        inp.setAttribute('data-k', def.key);
+        inp.setAttribute('aria-label', def.label + ' sample ' + (i + 1));
+        inp.setAttribute('placeholder', def.ph);
+        inp.value = sample[def.key] || '';
+        inp.classList.toggle('bad', cmpBad(def.key, inp.value));
+        lbl.appendChild(inp);
+        return lbl;
+      }
+
+      var g1 = el('div', 'grid3');
+      CMP_FIELD_DEFS.slice(0, 3).forEach(function (def) { g1.appendChild(makeInput(def)); });
+      card.appendChild(g1);
+      var g2 = el('div', 'grid3');
+      CMP_FIELD_DEFS.slice(3, 6).forEach(function (def) { g2.appendChild(makeInput(def)); });
+      card.appendChild(g2);
+      var g3 = el('div', 'grid3');
+      CMP_FIELD_DEFS.slice(6, 9).forEach(function (def) { g3.appendChild(makeInput(def)); });
+      card.appendChild(g3);
+
+      qsa('input', card).forEach(function (inp) {
+        var key = inp.getAttribute('data-k');
+        var handler = function () {
+          sSamples[i][key] = inp.value;
+          if (key !== 'dt') inp.classList.toggle('bad', cmpBad(key, inp.value));
+          saveSerialField(i, key);
+          updateCompare();
+        };
+        inp.addEventListener('input', handler);
+        if (key === 'dt') inp.addEventListener('change', handler);
+      });
+
+      cmpCardsEl.appendChild(card);
+    });
+    var addBtn = qs('#cmp-add');
+    if (addBtn) addBtn.disabled = (sSamples.length >= CMP_MAX);
+  }
+
+  function addSerialSample() {
+    if (sSamples.length >= CMP_MAX) return;
+    var o = {};
+    CMP_FIELDS.forEach(function (k) { o[k] = ''; });
+    sSamples.push(o);
+    saveAllSerial();
+    buildCmpCards();
+    updateCompare();
+    var cards = qsa('.cmp-sample');
+    if (cards.length) { try { cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
+  }
+
+  function clearSerialSamples() {
+    sSamples = [];
+    for (var i = 0; i < CMP_MIN; i++) {
+      var o = {};
+      CMP_FIELDS.forEach(function (k) { o[k] = ''; });
+      sSamples.push(o);
+    }
+    saveAllSerial();
+    buildCmpCards();
+    updateCompare();
+  }
+
+  function applySerialPreset() {
+    var now = new Date();
+    var before = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    sSamples = [
+      { dt: cmpFmtDt(before), pH: '7.36', pco2: '60', hco3: '33', pao2: '58', fio2: '0.21', lactate: '1.4', na: '140', cl: '97', alb: '3.8' },
+      { dt: cmpFmtDt(now), pH: '7.22', pco2: '85', hco3: '35.5', pao2: '48', fio2: '0.28', lactate: '1.8', na: '139', cl: '95', alb: '3.6' }
+    ];
+    saveAllSerial();
+    buildCmpCards();
+    updateCompare();
+    try { cmpResultEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+
+  function updateCmpBadges(res) {
+    var map = {};
+    if (res && res.ordered) res.ordered.forEach(function (o) { map[o.idx] = o; });
+    qsa('.cmp-sample').forEach(function (card) {
+      var i = Number(card.getAttribute('data-i'));
+      var b = qs('.cmp-role', card);
+      if (!b) return;
+      var o = map[i];
+      if (o) {
+        b.hidden = false;
+        b.textContent = o.roleFa;
+        b.setAttribute('data-role', o.role);
+      } else {
+        b.hidden = true;
+        b.textContent = '';
+        b.removeAttribute('data-role');
+      }
+    });
+  }
+
+  function updateCompare() {
+    if (!cmpResultEl) return;
+    var refEl = qs('[data-s="refag"]'), tolEl = qs('[data-s="metalktol"]');
+    var opts = { refAG: refEl ? refEl.value.trim() : '', metAlkTol: tolEl ? tolEl.value : '5' };
+    var res = ABG.compareSerial(sSamples, opts);
+    updateCmpBadges(res && res.ok ? res : null);
+    if (cmpOrderEl) {
+      if (res && res.ok) {
+        cmpOrderEl.hidden = false;
+        cmpOrderEl.textContent = res.orderNoteFa;
+        isoNode(cmpOrderEl);
+      } else {
+        cmpOrderEl.hidden = true;
+        cmpOrderEl.textContent = '';
+      }
+    }
+    cmpResultEl.innerHTML = '';
+    if (!res || !res.ok) {
+      var c = el('div', 'card cmp-empty');
+      var p = el('p', '', 'برای مقایسه، حداقل دو نمونه با مقادیر اصلی (pH، PaCO₂، HCO₃⁻) وارد کن یا «نمونه تمرینی سریالی» را بزن.');
+      isoNode(p);
+      c.appendChild(p);
+      cmpResultEl.appendChild(c);
+      return;
+    }
+    renderCompare(res);
+  }
+
+  function cmpFinding(f) {
+    var row = el('div', 'finding sev-' + f.sev);
+    var head = el('div', 'f-head');
+    head.appendChild(el('span', 'dot'));
+    var ft = el('span', 'f-title', f.titleFa);
+    isoNode(ft);
+    head.appendChild(ft);
+    row.appendChild(head);
+    if (f.term) row.appendChild(el('div', 'f-term', f.term));
+    if (f.ltr) row.appendChild(el('div', 'f-ltr', f.ltr));
+    if (f.bodyFa) {
+      var b = el('p', 'f-body', f.bodyFa);
+      isoNode(b);
+      row.appendChild(b);
+    }
+    return row;
+  }
+
+  function buildCmpTable(res) {
+    var wrap = el('div', 'tbl-wrap');
+    var tbl = el('table', 'cmp-table');
+    tbl.setAttribute('dir', 'ltr');
+    var thead = el('thead');
+    var htr = el('tr');
+    ['Parameter', 'Prev #' + (res.previous.idx + 1), 'Cur #' + (res.current.idx + 1), '\u0394', '%\u0394', 'Dir'].forEach(function (h) {
+      htr.appendChild(el('th', '', h));
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+    var tbody = el('tbody');
+    var notes = [];
+    res.rows.forEach(function (r) {
+      var tr = el('tr');
+      var tdN = el('td', 'pname');
+      tdN.appendChild(el('span', '', r.label));
+      if (r.unit) tdN.appendChild(el('span', 'unit', r.unit));
+      tr.appendChild(tdN);
+      var tdP = el('td', r.prevRaw === null ? 'missing' : '', r.prevText);
+      var tdC = el('td', r.curRaw === null ? 'missing' : '', r.curText);
+      tr.appendChild(tdP);
+      tr.appendChild(tdC);
+      tr.appendChild(el('td', r.deltaRaw === null ? 'missing' : '', r.deltaText));
+      tr.appendChild(el('td', r.pctRaw === null ? 'missing' : '', r.pctText));
+      var dirCell = el('td', 'arrow', r.dir || '\u2014');
+      tr.appendChild(dirCell);
+      if (r.note) notes.push(r.label + ': ' + r.note);
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    var capP = el('p', 'tbl-cap', 'Previous: ' + res.previous.tag + ' · Current: ' + res.current.tag + ' · Δ = current − previous · %Δ برای pH و مقدار قبلی صفر محاسبه نمی‌شود · آستانه‌های جهت: pH 0.01 · PaCO₂ 2 · HCO₃⁻ 1 · PaO₂ 5 · FiO₂ 0.02 · P/F 10 · Lactate 0.2 · AG/AGc 2');
+    isoNode(capP);
+    wrap.appendChild(capP);
+    if (notes.length) {
+      var nP = el('p', 'tbl-cap', 'یادداشت جدول: ' + notes.join(' · '));
+      isoNode(nP);
+      wrap.appendChild(nP);
+    }
+    return wrap;
+  }
+
+  function trendSvg(ch) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var W = 320, H = 140, padL = 40, padR = 14, padT = 18, padB = 20;
+    var pts = ch.points;
+    var vals = pts.map(function (p) { return p.v; });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    if (mn === mx) {
+      var pad = Math.max(Math.abs(mn) * 0.05, ch.dd === 2 ? 0.02 : 0.5);
+      mn -= pad; mx += pad;
+    } else {
+      var rng = mx - mn;
+      mn -= rng * 0.18; mx += rng * 0.18;
+    }
+    var svg = doc.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('class', 'tr-svg');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', ch.titleFa + ' trend chart');
+    function en(tag, attrs, txt) {
+      var e = doc.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (txt !== undefined) e.textContent = txt;
+      return e;
+    }
+    function X(i) { return pts.length === 1 ? padL + (W - padL - padR) / 2 : padL + i * (W - padL - padR) / (pts.length - 1); }
+    function Y(v) { return padT + (mx - v) / (mx - mn) * (H - padT - padB); }
+    [mx, (mx + mn) / 2, mn].forEach(function (gv) {
+      var y = Y(gv);
+      svg.appendChild(en('line', { x1: padL, x2: W - padR, y1: y, y2: y, 'class': 'tr-grid-line' }));
+      svg.appendChild(en('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'class': 'tr-axis-txt' }, Number(gv).toFixed(ch.dd)));
+    });
+    if (pts.length > 1) {
+      var d = pts.map(function (p, i) { return X(i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ');
+      svg.appendChild(en('polyline', { points: d, 'class': 'tr-line' }));
+    }
+    pts.forEach(function (p, i) {
+      var cx = X(i), cy = Y(p.v);
+      svg.appendChild(en('circle', { cx: cx, cy: cy, r: 3.2, 'class': 'tr-dot' }));
+      var ly = (cy - 7 < padT - 3) ? cy + 12 : cy - 7;
+      svg.appendChild(en('text', { x: cx, y: ly, 'text-anchor': 'middle', 'class': 'tr-val' }, Number(p.v).toFixed(ch.dd)));
+      svg.appendChild(en('text', { x: cx, y: H - 5, 'text-anchor': 'middle', 'class': 'tr-x' }, p.lbl));
+    });
+    return svg;
+  }
+
+  function buildTrendCharts(res) {
+    var grid = el('div', 'tr-grid');
+    res.charts.forEach(function (ch) {
+      var card = el('div', 'tr-card');
+      var head = el('div', 'tr-head');
+      head.appendChild(el('span', 'tr-name', ch.titleFa + (ch.unit ? ' (' + ch.unit + ')' : '')));
+      head.appendChild(el('span', 'tr-unit', (ch.points || []).length ? (ch.points.length + ' pt') : ''));
+      card.appendChild(head);
+      var pts = ch.points || [];
+      if (!pts.length) {
+        var em = el('div', 'tr-empty', 'داده‌ای برای این پارامتر ثبت نشده است.');
+        isoNode(em);
+        card.appendChild(em);
+      } else {
+        card.appendChild(trendSvg(ch));
+        if (pts.length === 1) {
+          var n1 = el('div', 'tr-note', 'برای رسم خط روند حداقل ۲ مقدار لازم است.');
+          isoNode(n1);
+          card.appendChild(n1);
+        }
+      }
+      if (ch.note) {
+        var nt = el('div', 'tr-note', ch.note);
+        isoNode(nt);
+        card.appendChild(nt);
+      }
+      grid.appendChild(card);
+    });
+    return grid;
+  }
+
+  function renderCompare(res) {
+    res.sections.forEach(function (sec) {
+      var card = el('div', 'card cmp-sec');
+      var h = el('div', 'cmp-sec-title', faNum(sec.n) + '. ' + sec.titleFa);
+      isoNode(h);
+      card.appendChild(h);
+      (sec.items || []).forEach(function (f) { card.appendChild(cmpFinding(f)); });
+      if (sec.n === 2) {
+        card.appendChild(buildCmpTable(res));
+        card.appendChild(buildTrendCharts(res));
+      }
+      cmpResultEl.appendChild(card);
+    });
+
+    var w = res.wrapUp || {};
+    var wrap = el('div', 'cmp-wrap sev-' + w.status);
+    var top = el('div', 'cmp-wrap-top');
+    top.appendChild(el('span', 'cmp-wrap-pill', w.statusFa || ''));
+    if (w.statusEn) top.appendChild(el('span', 'cmp-wrap-en', w.statusEn));
+    wrap.appendChild(top);
+    (w.linesFa || []).forEach(function (line) {
+      var p = el('p', '', line);
+      isoNode(p);
+      wrap.appendChild(p);
+    });
+    if (w.en) wrap.appendChild(el('div', 'cmp-wrap-en', w.en));
+    cmpResultEl.appendChild(wrap);
+  }
+
+  function initCompare() {
+    cmpCardsEl = qs('#cmp-samples');
+    cmpResultEl = qs('#cmp-result');
+    cmpOrderEl = qs('#cmp-order-note');
+    if (!cmpCardsEl || !cmpResultEl) return;
+    loadSerial();
+    buildCmpCards();
+    var pre = qs('#cmp-preset'), add = qs('#cmp-add'), clr = qs('#cmp-clear');
+    if (pre) pre.addEventListener('click', applySerialPreset);
+    if (add) add.addEventListener('click', addSerialSample);
+    if (clr) clr.addEventListener('click', clearSerialSamples);
+    qsa('#panel-compare .p-iso').forEach(isoNode);
+    updateCompare();
+  }
+
   /* ---------- init ---------- */
   function init() {
     resultEl = qs('#result');
@@ -1956,11 +3556,13 @@ For exact page numbers or the latest updates, check the original publication or 
       refEl.classList.toggle('bad', val !== '' && (ABG.num(val) === null || ABG.num(val) < 5 || ABG.num(val) > 25));
       if (val === '') sDel(kS('refag')); else sSet(kS('refag'), refEl.value);
       compute();
+      updateCompare();
     });
     var tolEl = qs('[data-s="metalktol"]');
     tolEl.addEventListener('change', function () {
       sSet(kS('metalktol'), tolEl.value);
       compute();
+      updateCompare();
     });
     qs('#clear-btn').addEventListener('click', function () {
       FIELD_KEYS.forEach(function (k) {
@@ -1980,6 +3582,7 @@ For exact page numbers or the latest updates, check the original publication or 
 
     buildPresets();
     buildCases();
+    initCompare();
 
     switchTab(ssGet(K_TAB) || 'interp', false);
     compute();
