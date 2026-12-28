@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>تفسیر گاز خون</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<meta name="theme-color" content="#081216">
 <style>
 :root{
   --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
@@ -45,7 +48,8 @@ ul{padding:0;list-style:none;}
 .wrap{max-width:640px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));}
 @media (min-width:780px){ .wrap{max-width:980px;} }
 
-.top{padding:6px 4px 2px;}
+.top{padding:6px 4px 2px;display:flex;align-items:center;gap:12px;}
+.app-logo{width:52px;height:52px;border-radius:14px;flex:0 0 auto;display:block;}
 .top h1{font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.3;}
 .top .sub{font-size:12.5px;color:var(--quiet);margin-top:2px;}
 
@@ -199,8 +203,11 @@ ul{padding:0;list-style:none;}
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>تفسیر گاز خون</h1>
-    <p class="sub"><bdi class="ltr mono">ABG / VBG</bdi> · اورژانس و قلب · آفلاین</p>
+    <img class="app-logo" src="logo.svg" alt="" width="52" height="52">
+    <div>
+      <h1>تفسیر گاز خون</h1>
+      <p class="sub"><bdi class="ltr mono">ABG / VBG</bdi> · اورژانس و قلب · آفلاین</p>
+    </div>
   </header>
 
   <div class="tabbar">
