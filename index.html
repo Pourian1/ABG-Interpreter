@@ -184,6 +184,16 @@ ul{padding:0;list-style:none;}
   .cases-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}
   .grid2{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
+.ddx-card{padding:0;overflow:hidden;}
+.ddx-card summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;font-size:14px;font-weight:700;color:var(--ink);user-select:none;-webkit-tap-highlight-color:transparent;}
+.ddx-card summary::-webkit-details-marker{display:none;}
+.ddx-chev{font-size:12px;color:var(--quiet);transition:transform .2s ease;}
+.ddx-card[open] .ddx-chev{transform:rotate(180deg);}
+.ddx-body{padding:0 16px 15px;border-top:1px solid var(--line,rgba(128,136,150,.18));}
+.ddx-note{font-size:11.5px;color:var(--quiet);line-height:1.55;margin:10px 0 8px;}
+.ddx-group{margin-top:10px;}
+.ddx-gt{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.ddx-list{margin:0;padding-right:18px;font-size:12.5px;line-height:1.65;color:var(--muted,#5a6472);}
 </style>
 </head>
 <body>
@@ -1411,7 +1421,7 @@ For exact page numbers or the latest updates, check the original publication or 
       sections: sections,
       findings: (function () { var out = []; sections.forEach(function (s) { out = out.concat(s.items); }); return out; })(),
       summary: summary,
-      pH: pH, pco2: pco2, hco3: hco3, pco2Name: S.pco2Name,
+      pH: pH, pco2: pco2, hco3: hco3, pco2Name: S.pco2Name, lac: lac,
       ag: ag, agCorr: agCorr, refAG: refAG, metAlkTol: tol,
       deltaRatio: deltaRatio, deltaGap: deltaGap,
       flags: { metAcid: metAcid, metAlk: metAlk, respAcid: respAcid, respAlk: respAlk, metAcidKind: metAcidKind, respAcidPattern: respAcidPattern, respAlkPattern: respAlkPattern, unbalanced: unbalanced },
@@ -1659,6 +1669,83 @@ For exact page numbers or the latest updates, check the original publication or 
       });
     });
     resultEl.appendChild(fc);
+
+    var ddxGroups = [];
+    var fl = res.flags || {};
+    if (fl.metAcid) {
+      if (res.agCorr !== null && res.agCorr > res.refAG) {
+        ddxGroups.push({ t: 'اسیدوز متابولیک با آنیون‌گپ بالا (HAGMA — GOLDMARK / MUDPILES)', items: [
+          'اسیدوز لاکتیک (شوک، هیپوپرفیوژن، سپسیس، ایسکمی، دارو/توکسین)',
+          'کتواسیدوز (DKA، الکلی، گرسنگی طولانی)',
+          'نارسایی حاد یا مزمن کلیه (اورمی)',
+          'مسمومیت‌ها: متانول، اتیلن گلیکول، سالیسیلات، پروپیلن گلیکول، پیروگلوتامات (استامینوفن طولانی)'
+        ] });
+      } else if (res.agCorr !== null && res.agCorr <= res.refAG) {
+        ddxGroups.push({ t: 'اسیدوز متابولیک با آنیون‌گپ طبیعی (NAGMA)', items: [
+          'اتلاف گوارشی بی‌کربنات: اسهال شدید، فیستول/درناژ صفراوی یا پانکراتیک، یورتروسیگموئیدوستومی',
+          'اتلاف کلیوی: اسیدوز توبولار کلیوی (RTA انواع 1، 2 و 4)، مهارکننده‌های کربنیک آنهیدراز',
+          'تجویز زیاد نرمال سالین (هایپرکلرمیک)'
+        ] });
+      } else {
+        ddxGroups.push({ t: 'اسیدوز متابولیک (برای تفکیک HAGMA و NAGMA مقادیر Na⁺ و Cl⁻ لازم است)', items: [
+          'آنیون‌گپ بالا (HAGMA): لاکتات، کتواسیدوز، نارسایی کلیه، سموم (GOLDMARK / MUDPILES)',
+          'آنیون‌گپ طبیعی (NAGMA): اسهال، RTA، تزریق زیاد نرمال سالین'
+        ] });
+      }
+    }
+    if (fl.metAlk) {
+      ddxGroups.push({ t: 'آلکالوز متابولیک', items: [
+        'اتلاف گوارشی اسید: استفراغ، ساکشن NG',
+        'دیورتیک‌ها (لوپ/تیازید)، انقباض حجم، هیپوکالمی',
+        'هایپرآلدوسترونیسم / سندرم کوشینگ / استروئیدها',
+        'دریافت بیش‌ازحد بی‌کربنات، سیترات (ترانسفیوژن زیاد) یا شیر-قلیا'
+      ] });
+    }
+    if (fl.respAcid) {
+      ddxGroups.push({ t: 'اسیدوز تنفسی (هیپوونتیلاسیون)', items: [
+        'تضعیف مرکز تنفس: اپیوئیدها، بنزودیازپین‌ها، سکته/ضایعه CNS',
+        'انسداد راه هوایی یا بیماری ریوی: تشدید COPD، آسم شدید، ادم ریه شدید، پنوموتوراکس',
+        'ضعف عصبی–عضلانی یا اختلال قفسه سینه: میاستنی، گیلن‌باره، کیفواسکولیوز',
+        'تنظیمات ناکافی ونتیلاتور مکانیکی'
+      ] });
+    }
+    if (fl.respAlk) {
+      ddxGroups.push({ t: 'آلکالوز تنفسی (هایپرونتیلاسیون)', items: [
+        'هیپوکسمی، آمبولی ریه (PE)، پنومونی، آسم خفیف/متوسط، ادم ریه اولیه',
+        'سپسیس، تب، درد، اضطراب',
+        'بارداری، نارسایی کبدی، هایپرتیروئیدی',
+        'فاز اولیه مسمومیت با سالیسیلات یا تهویه بیش‌ازحد با ونتیلاتور'
+      ] });
+    }
+    if (res.lac !== null && res.lac >= 2) {
+      ddxGroups.push({ t: 'لاکتات بالا (بررسی Type A و Type B)', items: [
+        'Type A (کاهش عرضه یا افزایش مصرف اکسیژن): شوک، سپسیس، ایسکمی روده/اندام، هیپوکسی شدید، ایست قلبی، تشنج',
+        'Type B (بدون هیپوپرفیوژن واضح): نارسایی کبد، بدخیمی، متفورمین، الکل، کمبود تیامین، بتاآگونیست‌ها'
+      ] });
+    }
+    if (ddxGroups.length > 0) {
+      var dc = el('details', 'card ddx-card');
+      var sum = el('summary', '');
+      var st = el('span', '', 'تشخیص‌های افتراقی احتمالی جهت بررسی بالینی');
+      isoNode(st);
+      sum.appendChild(st);
+      sum.appendChild(el('span', 'ddx-chev', '▼'));
+      dc.appendChild(sum);
+      var db = el('div', 'ddx-body');
+      db.appendChild(el('p', 'ddx-note', 'فقط راهنمای آموزشی برای بررسی در بستر بالین است؛ تشخیص قطعی محسوب نمی‌شود.'));
+      ddxGroups.forEach(function (g) {
+        var gp = el('div', 'ddx-group');
+        var gt = el('div', 'ddx-gt', g.t); isoNode(gt); gp.appendChild(gt);
+        var ul = el('ul', 'ddx-list');
+        g.items.forEach(function (it) {
+          var li = el('li', '', it); isoNode(li); ul.appendChild(li);
+        });
+        gp.appendChild(ul);
+        db.appendChild(gp);
+      });
+      dc.appendChild(db);
+      resultEl.appendChild(dc);
+    }
 
     var sc = el('div', 'card sum-card');
     sc.appendChild(el('div', 'sum-title', 'خلاصهٔ عددی'));
