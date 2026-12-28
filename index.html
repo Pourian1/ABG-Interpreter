@@ -535,7 +535,7 @@ For exact page numbers or the latest updates, check the original publication or 
     s = s
       .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 1776); })
       .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 1632); })
-      .replace(/[\u066B\u066C]/g, '.');
+      .replace(/[\u066B\u066C,\u060C]/g, '.');
     if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
     var x = parseFloat(s);
     return isFinite(x) ? x : null;
