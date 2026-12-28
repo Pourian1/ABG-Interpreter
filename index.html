@@ -233,7 +233,7 @@ ul{padding:0;list-style:none;}
                 <input type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" data-k="hco3" placeholder="24" aria-label="HCO3">
               </label>
             </div>
-            <p class="p-iso" style="font-size:11.5px;color:var(--muted,#8e98a8);margin:8px 2px 2px;line-height:1.55;">نکته: برای بی‌کربنات مقدار واقعی HCO₃⁻ را وارد کن، نه HCO₃std (استانداردشده در PCO₂=40).</p>
+            <p class="p-iso" style="font-size:11.5px;color:var(--muted,#8e98a8);margin:8px 2px 2px;line-height:1.55;">نکته: مقدار واقعی HCO₃⁻ را وارد کن (نه HCO₃std). اگر دستگاه خط‌تیره (-----) زد، این کادر را خالی بگذار تا تقریبی محاسبه شود.</p>
             <div class="grouplabel p-iso">اختیاری — آنیون گپ، آلبومین، لاکتات و اکسیژناسیون</div>
             <div class="grid2">
               <label class="field"><span class="flabel"><bdi class="ltr mono">Na⁺</bdi><span class="unit ltr">mmol/L</span></span><input type="text" inputmode="decimal" autocomplete="off" data-k="na" placeholder="140" aria-label="Sodium"></label>
@@ -730,6 +730,15 @@ For exact page numbers or the latest updates, check the original publication or 
     if (hasStr('refAG') && refAGraw !== null && (refAGraw < 5 || refAGraw > 25)) bad('AG مرجع باید بین 5 و 25 mmol/L باشد.');
 
     if (errors.length) return { ok: false, reason: 'invalid', sample: sample, messages: errors };
+    var hco3Estimated = false;
+    var hco3IsUpperBound = false;
+    if (pH !== null && pco2 !== null && hco3 === null && !hasStr('hco3')) {
+      if (pH >= 6.50 && pH <= 7.90 && pco2 >= 5 && pco2 <= 150) {
+        hco3 = 0.03 * pco2 * Math.pow(10, pH - 6.1);
+        hco3Estimated = true;
+        hco3IsUpperBound = (pH <= 6.80);
+      }
+    }
     if (pH === null || pco2 === null || hco3 === null) return { ok: false, reason: 'missing', sample: sample };
 
     if (pH < 6.50 || pH > 7.90) bad('pH ' + nf(pH, 2) + ' خارج از محدودهٔ فیزیولوژیک ممکن/قابل اعتماد (6.50–7.90) است؛ مقدار یا واحد را بررسی کن.');
@@ -1327,6 +1336,14 @@ For exact page numbers or the latest updates, check the original publication or 
     if (isVbg && pao2 !== null) {
       add(7, 'warn', 'PaO₂ در حالت وریدی وارد شده و نادیده گرفته شد', 'PaO₂ ignored in VBG mode', 'PaO₂ is not used for VBG',
         'در حالت وریدی oxygenation شریانی از PvO₂ سنجیده نمی‌شود؛ برای ارزیابی PaO₂ نوع نمونه را شریانی کن یا ABG بگیر.');
+    }
+    if (hco3Estimated) {
+      add(7, 'warn',
+        hco3IsUpperBound ? 'HCO₃⁻ محاسبه‌ای (سقف تقریبی)' : 'HCO₃⁻ محاسبه‌ای (وارد نشده بود)',
+        'Calculated HCO₃⁻ from Henderson–Hasselbalch',
+        '0.03 × ' + nf(pco2, 1) + ' × 10^(' + nf(pH, 2) + ' − 6.10) = ' + nf(hco3, 1) + ' mmol/L',
+        'چون کادر HCO₃⁻ خالی بود، این مقدار از معادلهٔ Henderson–Hasselbalch برآورد شد.' +
+        (hco3IsUpperBound ? ' اگر برگهٔ دستگاه (مثل GEM 3000) برای pH مقدار < 6.80 و برای HCO₃⁻ خط‌تیره (-----) نشان می‌دهد، این عدد فقط سقف تقریبی HCO₃⁻ است و مقدار واقعی می‌تواند پایین‌تر باشد.' : ''));
     }
     if (!isVbg && pvo2 !== null) {
       add(7, 'info', 'PvO₂ در حالت شریانی وارد شده و نادیده گرفته شد', 'PvO₂ ignored in ABG mode', '', 'PvO₂ شاخص oxygenation وریدی است و در تفسیر ABG به کار نمی‌رود.');
