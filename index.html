@@ -230,8 +230,11 @@ ul{padding:0;list-style:none;}
 .cmp-empty{padding:18px 16px;color:var(--quiet);font-size:13.5px;line-height:1.8;}
 .cmp-sec-title{font-size:15px;font-weight:750;line-height:1.5;margin:0 0 2px;}
 .cmp-sec .finding:first-of-type{padding-top:6px;}
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px -2px 0;padding-bottom:4px;}
-.cmp-table{width:100%;min-width:520px;border-collapse:collapse;direction:ltr;text-align:left;font-family:var(--mono);font-size:12px;line-height:1.5;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px -2px 0;padding-bottom:4px;direction:ltr;}
+.cmp-table{width:100%;min-width:470px;border-collapse:collapse;direction:ltr;text-align:left;font-family:var(--mono);font-size:12px;line-height:1.5;}
+.cmp-table th:first-child,.cmp-table td.pname{position:sticky;left:0;background:var(--card);z-index:1;box-shadow:1px 0 0 var(--fill);}
+.cmp-table th{padding-left:8px;}
+.cmp-table td{padding-left:8px;}
 .cmp-table th{font-size:10.5px;font-weight:650;color:var(--quiet);padding:6px;border-bottom:1px solid var(--fill);white-space:nowrap;}
 .cmp-table td{padding:6px;border-bottom:1px solid var(--fill);vertical-align:top;white-space:nowrap;}
 .cmp-table td.pname{font-weight:650;white-space:normal;min-width:110px;}
@@ -2279,12 +2282,12 @@ For exact page numbers or the latest updates, check the original publication or 
       var wTitles = ev.filter(function (e) { return e.sev === 'danger' || e.sev === 'warn'; }).map(function (e) { return e.titleFa; });
       add(4, 'danger', 'بدترشدن حاد نسبت به نمونهٔ قبلی', 'Acute deterioration vs previous ABG',
         'status WORSE  ·  pH ' + nf(prev.v.pH, 2) + ' → ' + nf(cur.v.pH, 2) + ' (' + sgn(dPH, 2) + ')\nPaCO₂ ' + nf(prev.v.pco2, 1) + ' → ' + nf(cur.v.pco2, 1) + ' (' + sgn(dP, 1) + ')\nHCO₃⁻ ' + nf(prev.v.hco3, 1) + ' → ' + nf(cur.v.hco3, 1) + ' (' + sgn(dH, 1) + ')',
-        'نمونهٔ فعلی (' + cur.tag + ') در مقایسه با نمونهٔ قبلی (' + prev.tag + ') بدتر شده است؛ pH ' + (dPH < 0 ? 'کاهش' : 'افزایش') + ' یافته (' + sgn(dPH, 2) + ') و شاخص‌های اسید–باز از تعادل دورتر شده‌اند. یافته‌های شاخص: ' + (wTitles.length ? wTitles.join('؛ ') : headlineFa.join('؛ ')) + '. ارزیابی فوری بالینی، بررسی علت تشدید (تهویه، پرفیوژن، لاکتات، الکترولیت) و درمان زمینه لازم است..');
+        'نمونهٔ فعلی (' + cur.tag + ') در مقایسه با نمونهٔ قبلی (' + prev.tag + ') بدتر شده است؛ pH ' + (dPH < 0 ? 'کاهش' : 'افزایش') + ' یافته (' + sgn(dPH, 2) + ') و شاخص‌های اسید–باز از تعادل دورتر شده‌اند. یافته‌های شاخص: ' + (wTitles.length ? wTitles.join('؛ ') : headlineFa.join('؛ ')) + '. ارزیابی فوری بالینی، بررسی علت تشدید (تهویه، پرفیوژن، لاکتات، الکترولیت) و درمان زمینه لازم است.');
     } else {
       var bTitles = ev.filter(function (e) { return e.sev === 'ok'; }).map(function (e) { return e.titleFa; });
       add(4, 'ok', 'بهبود نسبت به نمونهٔ قبلی', 'Improvement vs previous ABG',
         'status IMPROVED  ·  pH ' + nf(prev.v.pH, 2) + ' → ' + nf(cur.v.pH, 2) + ' (' + sgn(dPH, 2) + ')\nPaCO₂ ' + nf(prev.v.pco2, 1) + ' → ' + nf(cur.v.pco2, 1) + ' (' + sgn(dP, 1) + ')\nHCO₃⁻ ' + nf(prev.v.hco3, 1) + ' → ' + nf(cur.v.hco3, 1) + ' (' + sgn(dH, 1) + ')',
-        'نمونهٔ فعلی (' + cur.tag + ') در مقایسه با نمونهٔ قبلی (' + prev.tag + ') بهبود یافته است؛ pH به محدودهٔ نرمال نزدیک‌تر شده (' + sgn(dPH, 2) + '). یافته‌های شاخص: ' + (bTitles.length ? bTitles.join('؛ ') : headlineFa.join('؛ ')) + '. بهبود یک عدد آزمایشگاهی جای ارزیابی بالینی و درمان علت زمینه را نمی‌گیرد؛ روند را ادامه بده..');
+        'نمونهٔ فعلی (' + cur.tag + ') در مقایسه با نمونهٔ قبلی (' + prev.tag + ') بهبود یافته است؛ pH به محدودهٔ نرمال نزدیک‌تر شده (' + sgn(dPH, 2) + '). یافته‌های شاخص: ' + (bTitles.length ? bTitles.join('؛ ') : headlineFa.join('؛ ')) + '. بهبود یک عدد آزمایشگاهی جای ارزیابی بالینی و درمان علت زمینه را نمی‌گیرد؛ روند را ادامه بده.');
     }
 
     /* ---------- Section 5: renal compensation analysis ---------- */
@@ -2459,7 +2462,7 @@ For exact page numbers or the latest updates, check the original publication or 
         var agState = dAG >= 2 ? 'افزایش' : dAG <= -2 ? 'کاهش' : 'بدون تغییر معنادار';
         add(7, dAG >= 2 ? 'warn' : dAG <= -2 ? 'ok' : 'info', 'روند AG خام: ' + agState, 'Raw anion gap trend: ' + agDir,
           'AG ' + nf(prev.ag, 1) + ' → ' + nf(cur.ag, 1) + ' mmol/L  (Δ ' + sgn(dAG, 1) + (agPct !== null ? ' · ' + sgn(agPct, 1) + '%' : '') + ')  ' + agDir,
-          'AG خام ' + (dAG > 0 ? 'افزایش' : dAG < 0 ? 'کاهش' : 'بدون تغییر معنادار') + ' یافته است' + (cur.ag > refAG ? '؛ AG فعلی ' + nf(cur.ag, 1) + ' بالاتر از مرجع ' + nf(refAG, 0) + ' است' : '؛ AG فعلی بالاتر از مرجع نیست') + '. تفسیر AG باید با آلبومین (AGc) و بستر بالینی انجام شود؛ AG خام در هایپوآلبومینمی HAGMA را پنهان می‌کند.');
+          'AG خام ' + (agDir === '\u2191' ? 'افزایش' : agDir === '\u2193' ? 'کاهش' : 'بدون تغییر معنادار') + ' یافته است' + (cur.ag > refAG ? '؛ AG فعلی ' + nf(cur.ag, 1) + ' بالاتر از مرجع ' + nf(refAG, 0) + ' است' : '؛ AG فعلی بالاتر از مرجع نیست') + '. تفسیر AG باید با آلبومین (AGc) و بستر بالینی انجام شود؛ AG خام در هایپوآلبومینمی HAGMA را پنهان می‌کند.');
       } else {
         add(7, 'info', 'مقایسهٔ AG ممکن نیست', 'AG comparison unavailable', 'previous AG ' + (prev.ag !== null ? nf(prev.ag, 1) : '—') + '  ·  current AG ' + (cur.ag !== null ? nf(cur.ag, 1) : '—'),
           'برای مقایسهٔ روند AG، Na⁺، Cl⁻ و HCO₃⁻ معتبر در هر دو نمونه لازم است؛ در این ورودی حداقل یکی از نمونه‌ها AG قابل محاسبه ندارد.');
@@ -3113,7 +3116,7 @@ For exact page numbers or the latest updates, check the original publication or 
     { key: 'pco2', label: 'PaCO\u2082', unit: 'mmHg', ph: '40' },
     { key: 'hco3', label: 'HCO\u2083\u207B', unit: 'mmol/L', ph: '24' },
     { key: 'pao2', label: 'PaO\u2082', unit: 'mmHg', ph: '95' },
-    { key: 'fio2', label: 'FiO\u2082', unit: 'کسر 0.21–1.0 یا ٪ 21–100', ph: '0.21' },
+    { key: 'fio2', label: 'FiO\u2082', unit: 'کسر یا ٪', ph: '0.21 / 21' },
     { key: 'lactate', label: 'Lactate', unit: 'mmol/L', ph: '1.0' },
     { key: 'na', label: 'Na\u207A', unit: 'mmol/L', ph: '140' },
     { key: 'cl', label: 'Cl\u207B', unit: 'mmol/L', ph: '104' },
@@ -3402,7 +3405,7 @@ For exact page numbers or the latest updates, check the original publication or 
 
   function trendSvg(ch) {
     var NS = 'http://www.w3.org/2000/svg';
-    var W = 320, H = 140, padL = 40, padR = 14, padT = 18, padB = 20;
+    var W = 320, H = 140, padL = 48, padR = 16, padT = 18, padB = 20;
     var pts = ch.points;
     var vals = pts.map(function (p) { return p.v; });
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
@@ -3438,8 +3441,10 @@ For exact page numbers or the latest updates, check the original publication or 
     pts.forEach(function (p, i) {
       var cx = X(i), cy = Y(p.v);
       svg.appendChild(en('circle', { cx: cx, cy: cy, r: 3.2, 'class': 'tr-dot' }));
+      var anchor = (pts.length > 1 && i === 0) ? 'start' : ((pts.length > 1 && i === pts.length - 1) ? 'end' : 'middle');
+      var lx = anchor === 'start' ? cx + 5 : (anchor === 'end' ? cx - 5 : cx);
       var ly = (cy - 7 < padT - 3) ? cy + 12 : cy - 7;
-      svg.appendChild(en('text', { x: cx, y: ly, 'text-anchor': 'middle', 'class': 'tr-val' }, Number(p.v).toFixed(ch.dd)));
+      svg.appendChild(en('text', { x: lx, y: ly, 'text-anchor': anchor, 'class': 'tr-val' }, Number(p.v).toFixed(ch.dd)));
       svg.appendChild(en('text', { x: cx, y: H - 5, 'text-anchor': 'middle', 'class': 'tr-x' }, p.lbl));
     });
     return svg;
