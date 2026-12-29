@@ -3612,5 +3612,12 @@ For exact page numbers or the latest updates, check the original publication or 
   else init();
 })();
 </script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
